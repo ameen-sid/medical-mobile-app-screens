@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MedManage POS - Interactive Showroom (Light Mode Preference)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#10b981',
+                            550: '#089f70',
+                            600: '#059669',
+                            650: '#04875e',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        },
+                        slate: {
+                            150: '#e9edf4',
+                            205: '#d8e2ed',
+                            250: '#cbd5e1',
+                            350: '#b2c0d0',
+                            405: '#7c8ba1',
+                            455: '#5c6b7f',
+                            550: '#556375',
+                            650: '#3d4b5c',
+                            750: '#293548',
+                            850: '#152033',
+                        },
+                        red: {
+                            405: '#f56262',
+                            550: '#e53131',
+                            650: '#cc2020',
+                            655: '#c41a1a',
+                            750: '#aa1a1a',
+                        },
+                        blue: {
+                            650: '#1e53e5',
+                        },
+                        purple: {
+                            650: '#8829df',
+                        },
+                        teal: {
+                            650: '#0f857a',
+                        }
+                    },
+                    spacing: {
+                        '4.5': '1.125rem',
+                    },
+                    fontFamily: {
+                        outfit: ['Outfit', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts & FontAwesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+        }
+        
+        /* Modern scrollbar configuration */
+        .workspace-scroll::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .workspace-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.02);
+        }
+        .workspace-scroll::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.15);
+            border-radius: 9999px;
+            border: 2px solid transparent;
+        }
+        .workspace-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(16, 185, 129, 0.35);
+        }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Dynamic glassmorphic utility */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(16, 185, 129, 0.12);
+        }
+        
+        /* Interactive simulator visual cues */
+        .simulator-glow {
+            box-shadow: 0 10px 50px -12px rgba(16, 185, 129, 0.15);
+        }
+        
+        /* Phone Bezel Shadow */
+        .phone-bezel {
+            box-shadow: 
+                0px 0px 0px 4px #475569,
+                0px 0px 0px 12px #0f172a,
+                0px 25px 60px -15px rgba(15, 23, 42, 0.3);
+        }
+
+        /* Ripple & Pulsing Effects */
+        .pulse-ring {
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+            animation: pulse-ring 2.5s cubic-bezier(0.215, 0.610, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-full overflow-hidden flex flex-col antialiased">
+
+    <!-- TOP WORKBENCH HEADER -->
+    <header class="h-16 px-6 border-b border-slate-200 bg-white flex items-center justify-between z-40 shrink-0 shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-emerald-400 flex items-center justify-center shadow-[0_4px_15px_rgba(16,185,129,0.3)] transform rotate-3">
+                <i class="fas fa-prescription-bottle-alt text-white text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-extrabold tracking-tight text-slate-900 font-outfit">MedManage POS</h1>
+                <p class="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">Premium Interactive Showcase</p>
+            </div>
+        </div>
+
+        <!-- Global Mode Toggles -->
+        <div class="flex items-center gap-4">
+            <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex gap-1 shadow-inner">
+                <button onclick="switchViewMode('simulator')" id="btn-view-simulator" class="px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 flex items-center gap-2 bg-emerald-500 text-slate-950 shadow-sm font-extrabold">
+                    <i class="fas fa-mobile-alt text-slate-950"></i> iPhone Simulator
+                </button>
+                <button onclick="switchViewMode('grid')" id="btn-view-grid" class="px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 flex items-center gap-2 text-slate-500 hover:text-slate-900">
+                    <i class="fas fa-th-large"></i> Showroom Grid
+                </button>
+            </div>
+
+            <div class="h-6 w-px bg-slate-200"></div>
+
+            <!-- Global Target App Theme Customizer -->
+            <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Device Theme</span>
+                <button onclick="toggleMockTheme()" class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-emerald-500 hover:text-emerald-600 border border-slate-200 shadow-sm transition-colors">
+                    <i id="theme-toggle-icon" class="fas fa-sun text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Color Palette Customizer -->
+            <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mr-1">Brand Palette</span>
+                <button onclick="setGlobalAccent('emerald')" class="w-4 h-4 rounded-full bg-emerald-500 ring-2 ring-emerald-300 cursor-pointer shadow-sm"></button>
+                <button onclick="setGlobalAccent('indigo')" class="w-4 h-4 rounded-full bg-indigo-500 hover:ring-2 hover:ring-indigo-300 cursor-pointer shadow-sm"></button>
+                <button onclick="setGlobalAccent('rose')" class="w-4 h-4 rounded-full bg-rose-500 hover:ring-2 hover:ring-rose-300 cursor-pointer shadow-sm"></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- WORKBENCH BODY -->
+    <div class="flex flex-1 overflow-hidden relative">
+        
+        <!-- SIDEBAR: FLOW NAVIGATOR -->
+        <aside class="w-72 bg-white border-r border-slate-200 flex flex-col z-30 shrink-0">
+            <div class="p-4 border-b border-slate-200">
+                <div class="relative">
+                    <i class="fas fa-search absolute left-3 top-3 text-slate-455 text-xs"></i>
+                    <input id="sidebar-search" oninput="filterSidebarScreens()" type="text" placeholder="Search flows & screens..." class="w-full bg-slate-50 text-slate-800 pl-8 pr-4 py-2.5 rounded-xl text-xs outline-none border border-slate-200 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/20 transition-all font-medium placeholder-slate-400" />
+                </div>
+            </div>
+
+            <!-- Flow List Categories -->
+            <div class="flex-1 overflow-y-auto workspace-scroll p-3 space-y-4 bg-white">
+                
+                <!-- Category: Onboarding & Auth -->
+                <div>
+                    <div class="px-3 py-1.5 text-[9px] font-bold text-slate-400 uppercase tracking-widest flex items-center justify-between cursor-pointer" onclick="toggleSidebarGroup('group-onboard')">
+                        <span>Onboarding & Access</span>
+                        <i class="fas fa-chevron-down text-[8px] transform transition-transform" id="icon-group-onboard"></i>
+                    </div>
+                    <div class="mt-1 space-y-1" id="group-onboard">
+                        <button onclick="loadScreen('screen-01')" id="nav-screen-01" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group bg-emerald-500 text-slate-950 font-extrabold shadow-sm border border-emerald-600/10">
+                            <span class="truncate"><span class="text-slate-950 mr-1.5">01</span> Splash Screen</span>
+                            <span class="text-[9px] bg-slate-950/10 text-slate-900 font-bold px-1.5 py-0.5 rounded uppercase">Init</span>
+                        </button>
+                        <button onclick="loadScreen('screen-02')" id="nav-screen-02" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">02</span> Welcome Onboard</span>
+                            <span class="text-[9px] text-slate-400 font-bold uppercase">Info</span>
+                        </button>
+                        <button onclick="loadScreen('screen-03')" id="nav-screen-03" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">03</span> Gatekeeper Login</span>
+                            <span class="text-[9px] text-red-500 font-bold bg-red-50 px-1.5 py-0.5 rounded uppercase">Auth</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category: Sales Operations -->
+                <div>
+                    <div class="px-3 py-1.5 text-[9px] font-bold text-slate-400 uppercase tracking-widest flex items-center justify-between cursor-pointer" onclick="toggleSidebarGroup('group-sales')">
+                        <span>Sales Suite</span>
+                        <i class="fas fa-chevron-down text-[8px] transform transition-transform" id="icon-group-sales"></i>
+                    </div>
+                    <div class="mt-1 space-y-1" id="group-sales">
+                        <button onclick="loadScreen('screen-04')" id="nav-screen-04" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">04</span> Sales Dashboard</span>
+                            <span class="text-[9px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded uppercase">Staff</span>
+                        </button>
+                        <button onclick="loadScreen('screen-05')" id="nav-screen-05" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">05</span> Product Search</span>
+                            <span class="text-[9px] text-slate-400 font-bold uppercase">Find</span>
+                        </button>
+                        <button onclick="loadScreen('screen-06')" id="nav-screen-06" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">06</span> New Sale (Cart)</span>
+                            <span class="text-[9px] text-yellow-600 font-bold bg-yellow-50 px-1.5 py-0.5 rounded uppercase">Cart</span>
+                        </button>
+                        <button onclick="loadScreen('screen-07')" id="nav-screen-07" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">07</span> Process Return</span>
+                            <span class="text-[9px] text-orange-600 font-bold bg-orange-50 px-1.5 py-0.5 rounded uppercase">Return</span>
+                        </button>
+                        <button onclick="loadScreen('screen-08')" id="nav-screen-08" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">08</span> Ledger Book</span>
+                            <span class="text-[9px] text-slate-400 font-bold uppercase">History</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category: Stock & Inventory -->
+                <div>
+                    <div class="px-3 py-1.5 text-[9px] font-bold text-slate-400 uppercase tracking-widest flex items-center justify-between cursor-pointer" onclick="toggleSidebarGroup('group-stock')">
+                        <span>Stock Management</span>
+                        <i class="fas fa-chevron-down text-[8px] transform transition-transform" id="icon-group-stock"></i>
+                    </div>
+                    <div class="mt-1 space-y-1" id="group-stock">
+                        <button onclick="loadScreen('screen-09')" id="nav-screen-09" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">09</span> Quick Stock Look</span>
+                            <span class="text-[9px] text-slate-400 font-bold uppercase">Shelf</span>
+                        </button>
+                        <button onclick="loadScreen('screen-14')" id="nav-screen-14" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">14</span> Master Inventory</span>
+                            <span class="text-[9px] text-purple-650 font-bold bg-purple-50 px-1.5 py-0.5 rounded uppercase">Owner</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category: Performance & Owner Suite -->
+                <div>
+                    <div class="px-3 py-1.5 text-[9px] font-bold text-slate-400 uppercase tracking-widest flex items-center justify-between cursor-pointer" onclick="toggleSidebarGroup('group-owner')">
+                        <span>Owner Suite</span>
+                        <i class="fas fa-chevron-down text-[8px] transform transition-transform" id="icon-group-owner"></i>
+                    </div>
+                    <div class="mt-1 space-y-1" id="group-owner">
+                        <button onclick="loadScreen('screen-12')" id="nav-screen-12" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">12</span> Owner Dashboard</span>
+                            <span class="text-[9px] text-indigo-600 font-bold bg-indigo-50 px-1.5 py-0.5 rounded uppercase">Admin</span>
+                        </button>
+                        <button onclick="loadScreen('screen-10')" id="nav-screen-10" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">10</span> Performance Logs</span>
+                            <span class="text-[9px] text-slate-400 font-bold uppercase">KPI</span>
+                        </button>
+                        <button onclick="loadScreen('screen-15')" id="nav-screen-15" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">15</span> Staff Roster</span>
+                            <span class="text-[9px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded uppercase">Staff</span>
+                        </button>
+                        <button onclick="loadScreen('screen-18')" id="nav-screen-18" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">18</span> Global Analytics</span>
+                            <span class="text-[9px] text-blue-650 font-bold bg-blue-50 px-1.5 py-0.5 rounded uppercase">Charts</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category: Utilities & Profile -->
+                <div>
+                    <div class="px-3 py-1.5 text-[9px] font-bold text-slate-400 uppercase tracking-widest flex items-center justify-between cursor-pointer" onclick="toggleSidebarGroup('group-utils')">
+                        <span>Utilities & Settings</span>
+                        <i class="fas fa-chevron-down text-[8px] transform transition-transform" id="icon-group-utils"></i>
+                    </div>
+                    <div class="mt-1 space-y-1" id="group-utils">
+                        <button onclick="loadScreen('screen-11')" id="nav-screen-11" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">11</span> Salesman Profile</span>
+                            <span class="text-[9px] text-slate-400 font-bold uppercase">User</span>
+                        </button>
+                        <button onclick="loadScreen('screen-13')" id="nav-screen-13" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">13</span> Admin Profile</span>
+                            <span class="text-[9px] text-slate-400 font-bold uppercase">Root</span>
+                        </button>
+                        <button onclick="loadScreen('screen-16')" id="nav-screen-16" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">16</span> App Settings</span>
+                            <span class="text-[9px] text-slate-400 font-bold uppercase">Config</span>
+                        </button>
+                        <button onclick="loadScreen('screen-17')" id="nav-screen-17" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">17</span> Notification Hub</span>
+                            <span class="text-[9px] text-red-600 font-bold bg-red-50 px-1.5 py-0.5 rounded uppercase">Alerts</span>
+                        </button>
+                        <button onclick="loadScreen('screen-19')" id="nav-screen-19" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                            <span class="truncate"><span class="text-slate-400 mr-1.5">19</span> PDF Invoice Roll</span>
+                            <span class="text-[9px] text-slate-400 font-bold uppercase">Print</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Live interactive simulator status controller -->
+            <div class="p-4 border-t border-slate-205 bg-slate-50/90 text-xs">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-slate-500 font-semibold">Simulator State:</span>
+                    <span id="simulator-state-badge" class="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[9px] px-2 py-0.5 rounded font-bold uppercase">Active Flow</span>
+                </div>
+                <div class="space-y-1 text-slate-400 text-[10px]">
+                    <div class="flex justify-between"><span>Active User:</span><span id="state-username" class="text-slate-700 font-bold">Unauthenticated</span></div>
+                    <div class="flex justify-between"><span>Cart Items:</span><span id="state-cart-count" class="text-slate-700 font-bold">0 Items</span></div>
+                    <div class="flex justify-between"><span>System Date:</span><span class="text-slate-700">2026-05-20</span></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN INTERACTIVE WORKSPACE PANE -->
+        <main class="flex-1 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px] relative overflow-hidden flex flex-col">
+            
+            <!-- EMULATOR SIMULATOR VIEW (DEFAULT) -->
+            <div id="workspace-simulator" class="flex-1 flex items-center justify-center p-8 relative">
+                
+                <!-- BACKGROUND DECORATIONS -->
+                <div class="absolute w-96 h-96 bg-emerald-500/5 rounded-full filter blur-3xl -top-10 -left-10 animate-pulse"></div>
+                <div class="absolute w-96 h-96 bg-emerald-600/5 rounded-full filter blur-3xl -bottom-10 -right-10 animate-pulse" style="animation-delay: 2s"></div>
+
+                <!-- PHONE CONTAINER -->
+                <div class="relative w-[360px] h-[740px] phone-bezel bg-slate-900 rounded-[50px] p-3 flex flex-col transition-all duration-500 transform hover:scale-[1.01] hover:simulator-glow">
+                    
+                    <!-- Hardware: Ear speaker and front camera notch wrapper (Dynamic Island) -->
+                    <div id="dynamic-island" onclick="triggerDynamicIsland()" class="absolute top-5 left-1/2 -translate-x-1/2 w-28 h-7 bg-slate-950 border border-slate-800/80 rounded-full z-50 flex items-center justify-center gap-1.5 transition-all duration-500 cursor-pointer shadow-lg">
+                        <div class="w-2.5 h-2.5 rounded-full bg-slate-900 border border-slate-800/60 flex items-center justify-center">
+                            <div class="w-1 h-1 rounded-full bg-blue-900/60"></div>
+                        </div>
+                        <span id="island-text" class="text-[9px] text-slate-400 font-bold tracking-tight">MedManage</span>
+                        <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-ring"></div>
+                    </div>
+
+                    <!-- Hardware buttons (Side visual details) -->
+                    <div class="absolute -left-[14px] top-28 w-[3px] h-12 bg-slate-800 rounded-l"></div>
+                    <div class="absolute -left-[14px] top-44 w-[3px] h-14 bg-slate-800 rounded-l"></div>
+                    <div class="absolute -left-[14px] top-60 w-[3px] h-14 bg-slate-800 rounded-l"></div>
+                    <div class="absolute -right-[14px] top-36 w-[3px] h-20 bg-slate-800 rounded-r"></div>
+
+                    <!-- Screen viewport wrapper -->
+                    <div id="emulator-screen-viewport" class="w-full h-full bg-white rounded-[40px] overflow-hidden flex flex-col relative border border-slate-200/20 shadow-inner">
+                        <!-- Content will be injected dynamically here by javascript -->
+                    </div>
+                </div>
+
+                <!-- Dynamic Island Expansion Overlay Notification Card -->
+                <div id="island-notification" class="absolute top-16 scale-90 opacity-0 pointer-events-none transition-all duration-300 w-80 bg-white/95 backdrop-blur-md border border-red-200 rounded-2xl p-3 shadow-2xl z-50 flex gap-3">
+                    <div class="w-8 h-8 rounded-full bg-red-50 flex items-center justify-center text-red-500 border border-red-100"><i class="fas fa-exclamation-triangle text-xs"></i></div>
+                    <div class="flex-1">
+                        <h4 class="text-xs font-bold text-red-650">Critical Stock Warning!</h4>
+                        <p class="text-[10px] text-slate-650 mt-0.5">Vicks VapoRub is down to 2 units on Shelf C2.</p>
+                    </div>
+                    <button onclick="closeIslandNotification()" class="text-slate-400 hover:text-slate-600 text-xs"><i class="fas fa-times"></i></button>
+                </div>
+
+                <!-- Floating controller sidebar overlay for simulator workspace -->
+                <div class="absolute right-6 top-6 flex flex-col gap-2">
+                    <div class="glass-panel p-3 rounded-2xl flex flex-col gap-2 shadow-sm">
+                        <button onclick="stepThroughOnboarding()" class="w-9 h-9 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-emerald-500 hover:bg-slate-50 transition-colors shadow-sm" title="Play Flow Story">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <button onclick="resetSimulatorFlow()" class="w-9 h-9 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-colors" title="Reset Simulation">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SHOWROOM GRID VIEW (ZOOMABLE MULTI-DEVICE CANVAS) -->
+            <div id="workspace-grid" class="flex-1 overflow-y-auto workspace-scroll hidden p-6">
+                <!-- Zoom Slider Container -->
+                <div class="sticky top-0 z-30 flex items-center justify-between p-4 rounded-2xl glass-panel shadow-sm mb-6">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider font-outfit">Canvas Catalog (19 Screens)</span>
+                        <span class="text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 px-2 py-0.5 rounded">All Flows</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-search-minus text-slate-400 text-xs"></i>
+                        <input id="zoom-slider" oninput="adjustGridZoom(this.value)" type="range" min="40" max="110" value="80" class="w-32 accent-emerald-550 bg-slate-200 h-1 rounded-lg cursor-pointer" />
+                        <i class="fas fa-search-plus text-slate-400 text-xs"></i>
+                        <span id="zoom-value" class="text-xs font-bold text-slate-500 w-8">80%</span>
+                    </div>
+                </div>
+
+                <!-- The Interactive Catalog Grid -->
+                <div id="catalog-screens-grid" class="flex flex-wrap gap-8 justify-center pb-20 transition-all duration-300">
+                    <!-- Loaded dynamically via js to prevent duplicate content rendering -->
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- STATIC SOURCE SCREEN TEMPLATES (Hidden raw templates with refined premium designs) -->
+    <div id="screen-templates" class="hidden">
+        
+        <!-- ============================================ -->
+        <!-- SCREEN 01: SPLASH SCREEN                     -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-01" class="h-full relative flex flex-col justify-between py-16 px-6 overflow-hidden bg-gradient-to-tr from-slate-50 via-emerald-50/60 to-teal-50 select-none">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(255,255,255,0.25)_100%)] pointer-events-none"></div>
+            
+            <!-- Glowing accent shapes -->
+            <div class="absolute w-48 h-48 rounded-full bg-emerald-500/5 blur-2xl -top-10 -left-10 animate-pulse pointer-events-none"></div>
+            <div class="absolute w-60 h-60 rounded-full bg-teal-500/10 blur-3xl -bottom-10 -right-10 animate-pulse pointer-events-none" style="animation-delay: 1.5s"></div>
+
+            <!-- Top Notch Spacer -->
+            <div class="h-10 w-full shrink-0"></div>
+
+            <!-- Centered Logo Block -->
+            <div class="flex-1 flex flex-col items-center justify-center relative z-10 text-center animate-pulse">
+                <div class="w-24 h-24 bg-white rounded-[26px] flex items-center justify-center mb-6 shadow-2xl transform rotate-6 border border-slate-100">
+                    <i class="fas fa-notes-medical text-emerald-500 text-5xl font-extrabold"></i>
+                </div>
+                <h1 class="text-4xl font-extrabold text-slate-900 tracking-tight font-outfit">MedManage</h1>
+                <p class="text-xs font-semibold text-slate-500 tracking-widest uppercase mt-2">Inventory & POS Suite</p>
+            </div>
+            
+            <!-- Bottom progress section -->
+            <div class="flex flex-col items-center gap-6 z-10 w-full shrink-0">
+                <!-- Glowing progress bar -->
+                <div class="w-40 h-2 bg-emerald-100 border border-emerald-200/50 rounded-full overflow-hidden shadow-inner">
+                    <div class="w-2/3 h-full bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.3)]"></div>
+                </div>
+                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Loading workspace files...</div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 02: WELCOME SCREEN                    -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-02" class="h-full flex flex-col bg-slate-50 select-none relative">
+            <div class="h-3/5 bg-gradient-to-b from-emerald-50 to-transparent flex items-center justify-center p-8 relative overflow-hidden border-b border-slate-100">
+                <div class="absolute w-44 h-44 rounded-full bg-emerald-500/5 blur-3xl"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-32 h-32 rounded-3xl bg-white border border-slate-100 flex items-center justify-center shadow-md relative">
+                        <div class="absolute inset-0 bg-emerald-500/5 rounded-3xl filter blur-sm"></div>
+                        <i class="fas fa-boxes text-7xl text-emerald-500 drop-shadow-md z-10"></i>
+                    </div>
+                </div>
+                <div class="absolute top-28 left-6 bg-white border border-slate-100 p-2.5 rounded-2xl text-[10px] text-slate-600 font-bold shadow-sm z-50"><i class="fas fa-barcode text-emerald-500 mr-1.5"></i> Easy Scan</div>
+                <div class="absolute bottom-16 right-6 bg-white border border-slate-100 p-2.5 rounded-2xl text-[10px] text-slate-600 font-bold shadow-sm z-50"><i class="fas fa-clock text-amber-500 mr-1.5"></i> Auto Expiry</div>
+            </div>
+            
+            <div class="h-2/5 flex flex-col justify-end p-6 pb-12 text-center bg-white">
+                <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight mb-2">Smart Inventory POS</h2>
+                <p class="text-xs text-slate-500 mb-8 px-2 leading-relaxed">Auto-track expiring medicines, coordinate stock listings, and check out customers in seconds.</p>
+                <button onclick="loadScreen('screen-03')" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold py-4 rounded-2xl text-sm transition-all duration-300 shadow-[0_8px_25px_rgba(16,185,129,0.2)]">
+                    Get Started <i class="fas fa-arrow-right ml-2 text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 03: LOGIN SCREEN                      -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-03" class="h-full flex flex-col p-6 pb-8 bg-slate-50 justify-between relative select-none">
+            <!-- Top Notch Spacer -->
+            <div class="h-10 w-full shrink-0"></div>
+
+            <!-- Back Button -->
+            <button onclick="loadScreen('screen-02')" class="absolute top-14 left-6 w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-850 hover:bg-slate-100/50 active:scale-95 transition-all shadow-sm z-30">
+                <i class="fas fa-arrow-left text-xs"></i>
+            </button>
+
+            <div class="flex flex-col mt-4 flex-grow justify-center">
+                <div class="w-14 h-14 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl flex items-center justify-center mb-5 shadow-sm">
+                    <i class="fas fa-shield-alt text-emerald-500 text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight mb-1.5 font-outfit">Welcome Back</h2>
+                <p class="text-xs text-slate-500 mb-6">Select your workspace access role</p>
+                
+                <!-- Interactive Segmented Selector -->
+                <div class="flex bg-slate-100 p-1 rounded-2xl mb-6 relative border border-slate-200/40">
+                    <button onclick="setLoginRole('staff')" id="btn-role-staff" class="flex-1 bg-white text-slate-900 py-2.5 rounded-xl text-xs font-extrabold shadow-sm border border-slate-200/50 transition-all duration-300">Sales Staff</button>
+                    <button onclick="setLoginRole('owner')" id="btn-role-owner" class="flex-1 text-slate-500 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 hover:text-slate-800 bg-transparent border border-transparent">Workspace Owner</button>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-2 block ml-1">Work ID / Username</label>
+                        <div class="relative flex items-center">
+                            <i class="far fa-user absolute left-4 text-slate-400 text-xs"></i>
+                            <input id="input-username" type="text" value="rahul_sales" class="w-full bg-white border border-slate-200 text-slate-850 pl-11 pr-4 py-3.5 rounded-xl text-xs outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 transition-all shadow-sm font-medium placeholder-slate-350" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-2 block ml-1">Security PIN</label>
+                        <div class="relative flex items-center">
+                            <i class="fas fa-lock absolute left-4 text-slate-400 text-xs"></i>
+                            <input id="input-password" type="password" value="••••••••" class="w-full bg-white border border-slate-200 text-slate-850 pl-11 pr-12 py-3.5 rounded-xl text-xs outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 transition-all shadow-sm font-semibold tracking-widest" />
+                            <button class="absolute right-4 text-slate-400 hover:text-slate-600"><i class="far fa-eye text-sm"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="performLogin()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold py-4 rounded-2xl text-sm transition-all duration-300 shadow-[0_8px_25px_rgba(16,185,129,0.15)] active:scale-[0.98] mt-6 shrink-0">
+                Sign In Security
+            </button>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 04: SALES DASHBOARD                   -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-04" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            
+            <!-- Dashboard Sticky Header -->
+            <div class="px-5 pt-14 pb-4 sticky top-0 bg-white border-b border-slate-100 z-20 shadow-sm">
+                <div class="flex justify-between items-center mb-5">
+                    <div>
+                        <p class="text-[9px] text-emerald-600 font-extrabold uppercase tracking-widest">Nexus Pharma C1</p>
+                        <h2 class="text-lg font-extrabold text-slate-900 leading-tight">Hi, Rahul Sharma</h2>
+                    </div>
+                    <div class="relative cursor-pointer hover:scale-105 active:scale-95 transition-all" onclick="loadScreen('screen-11')" title="View Salesman Profile">
+                        <span class="absolute top-0.5 right-0.5 w-2 h-2 bg-emerald-500 rounded-full border border-white"></span>
+                        <img src="https://i.pravatar.cc/100?img=33" class="w-8 h-8 rounded-full border border-slate-250 shadow-sm" alt="Avatar" />
+                    </div>
+                </div>
+                
+                <div class="relative flex items-center rounded-xl" onclick="loadScreen('screen-05')">
+                    <i class="fas fa-search absolute left-4 text-slate-400 text-xs"></i>
+                    <input type="text" placeholder="Search medicine details..." class="w-full bg-slate-50 border border-slate-150 pl-10 pr-12 py-3 rounded-xl text-xs text-slate-800 placeholder-slate-400 outline-none cursor-pointer" readonly />
+                    <div class="absolute right-1.5 w-8 h-8 bg-emerald-500/10 text-emerald-600 rounded-lg flex items-center justify-center border border-emerald-500/20">
+                        <i class="fas fa-qrcode text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Action Grid -->
+            <div class="px-5 mt-5 flex gap-3">
+                <div onclick="loadScreen('screen-05')" class="bg-white border border-slate-200/80 p-4 rounded-2xl flex-1 text-center shadow-sm hover:border-emerald-500/60 cursor-pointer transition-all duration-300">
+                    <div class="w-10 h-10 mx-auto bg-emerald-500/10 text-emerald-600 rounded-full flex items-center justify-center mb-2.5">
+                        <i class="fas fa-cart-plus text-sm"></i>
+                    </div>
+                    <p class="text-xs font-bold text-slate-800">New Sale</p>
+                </div>
+                <div onclick="loadScreen('screen-07')" class="bg-white border border-slate-200/80 p-4 rounded-2xl flex-1 text-center shadow-sm hover:border-red-500/60 cursor-pointer transition-all duration-300">
+                    <div class="w-10 h-10 mx-auto bg-red-500/10 text-red-650 rounded-full flex items-center justify-center mb-2.5">
+                        <i class="fas fa-exchange-alt text-sm"></i>
+                    </div>
+                    <p class="text-xs font-bold text-slate-800">Return Log</p>
+                </div>
+            </div>
+
+            <!-- Sales feed -->
+            <div class="px-5 mt-6 flex-1 overflow-y-auto no-scrollbar pb-24">
+                <div class="flex justify-between items-end mb-4">
+                    <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Recent Sales Bills</h3>
+                    <button onclick="loadScreen('screen-08')" class="text-xs font-bold text-emerald-600 hover:text-emerald-500">View Ledger</button>
+                </div>
+                
+                <div class="space-y-2.5">
+                    <div class="bg-white border border-slate-150 p-3.5 rounded-2xl flex items-center justify-between shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 border border-emerald-100"><i class="fas fa-file-invoice text-xs"></i></div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">ORD-8492</p>
+                                <p class="text-[10px] text-slate-400 mt-0.5">2 Items • 10:45 AM</p>
+                            </div>
+                        </div>
+                        <p class="text-xs font-extrabold text-slate-900">₹450.00</p>
+                    </div>
+                    <div class="bg-white border border-slate-150 p-3.5 rounded-2xl flex items-center justify-between shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 border border-emerald-100"><i class="fas fa-file-invoice text-xs"></i></div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">ORD-8491</p>
+                                <p class="text-[10px] text-slate-400 mt-0.5">1 Item • 10:30 AM</p>
+                            </div>
+                        </div>
+                        <p class="text-xs font-extrabold text-slate-900">₹120.00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation Bar inside mockup emulator -->
+            <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-150 px-6 py-4 flex justify-between items-center z-20 shadow-md">
+                <div class="flex flex-col items-center text-emerald-600 cursor-pointer"><i class="fas fa-home text-sm mb-1"></i><span class="text-[8px] font-bold">Home</span></div>
+                <div onclick="loadScreen('screen-09')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-box text-sm mb-1"></i><span class="text-[8px] font-bold">Stock</span></div>
+                <div class="relative -top-6">
+                    <div onclick="triggerDynamicIslandNotification()" class="w-12 h-12 bg-gradient-to-tr from-emerald-500 to-teal-600 rounded-full flex items-center justify-center shadow-md text-white border-4 border-slate-50 cursor-pointer hover:scale-105 active:scale-95 transition-all">
+                        <i class="fas fa-qrcode text-xs"></i>
+                    </div>
+                </div>
+                <div onclick="loadScreen('screen-10')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-chart-line text-sm mb-1"></i><span class="text-[8px] font-bold">Reports</span></div>
+                <div onclick="loadScreen('screen-11')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-user-circle text-sm mb-1"></i><span class="text-[8px] font-bold">Profile</span></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 05: SEARCH RESULTS                    -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-05" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            <div class="px-5 pt-14 pb-4 bg-white border-b border-slate-150 z-20 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <button onclick="loadScreen('screen-04')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800"><i class="fas fa-arrow-left text-xs"></i></button>
+                    <div class="relative flex-1">
+                        <input id="stock-search-input" oninput="filterLocalSearchItems()" type="text" value="Para" class="w-full bg-slate-50 border border-slate-205 py-2.5 px-4 rounded-xl text-xs text-slate-800 font-medium outline-none focus:border-emerald-500 transition-colors" />
+                        <i class="fas fa-times absolute right-3 top-3 text-slate-400 text-xs cursor-pointer"></i>
+                    </div>
+                </div>
+                <p class="text-[10px] text-slate-400 font-bold uppercase mt-3">Filtered Results (2 Medicines Found)</p>
+            </div>
+            
+            <!-- Results Container -->
+            <div class="flex-1 overflow-y-auto no-scrollbar p-5 space-y-3 pb-24">
+                <div id="search-item-1" class="bg-white border border-slate-150 p-4 rounded-2xl flex flex-col shadow-sm">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="text-xs font-extrabold text-slate-800">Paracetamol 500mg</h3>
+                            <p class="text-[9px] text-slate-455 uppercase font-bold mt-0.5">Tablets - 10 Strip</p>
+                        </div>
+                        <p class="text-xs font-extrabold text-emerald-600">₹25.00</p>
+                    </div>
+                    <div class="flex justify-between items-center mt-1 pt-2 border-t border-slate-100">
+                        <p class="text-[10px] text-slate-500">Stock: <span class="text-slate-850 font-bold">145</span> <span class="text-[9px] text-slate-400 font-bold ml-1">(Shelf A2)</span></p>
+                        <button onclick="addCartItem('Paracetamol 500mg', 25.00)" class="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 px-3.5 py-1.5 rounded-lg text-[10px] font-extrabold hover:bg-emerald-500 hover:text-white transition-colors">Add +</button>
+                    </div>
+                </div>
+
+                <div id="search-item-2" class="bg-white border border-slate-150 p-4 rounded-2xl flex flex-col shadow-sm">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="text-xs font-extrabold text-slate-800">Paracetamol Syrup</h3>
+                            <p class="text-[9px] text-slate-455 uppercase font-bold mt-0.5">Liquid - 100ml</p>
+                        </div>
+                        <p class="text-xs font-extrabold text-emerald-600">₹45.00</p>
+                    </div>
+                    <div class="flex justify-between items-center mt-1 pt-2 border-t border-slate-100">
+                        <p class="text-[10px] text-slate-500">Stock: <span class="text-slate-850 font-bold">32</span> <span class="text-[9px] text-slate-400 font-bold ml-1">(Shelf B1)</span></p>
+                        <button onclick="addCartItem('Paracetamol Syrup', 45.00)" class="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 px-3.5 py-1.5 rounded-lg text-[10px] font-extrabold hover:bg-emerald-500 hover:text-white transition-colors">Add +</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Float Cart Action Area -->
+            <div class="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-sm border border-slate-200/80 p-3 rounded-2xl flex justify-between items-center shadow-lg z-30">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100 relative">
+                        <i class="fas fa-shopping-bag text-xs"></i>
+                        <span id="float-cart-count" class="absolute -top-1.5 -right-1.5 bg-emerald-500 text-slate-950 font-extrabold text-[8px] w-4.5 h-4.5 rounded-full flex items-center justify-center ring-2 ring-white">0</span>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Current Cart</p>
+                        <p id="float-cart-total" class="text-xs font-extrabold text-slate-850">₹0.00</p>
+                    </div>
+                </div>
+                <button onclick="loadScreen('screen-06')" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold py-2 px-4 rounded-xl shadow-md transition-colors flex items-center gap-1.5">
+                    Checkout <i class="fas fa-chevron-right text-[8px]"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 06: NEW SALE (CART)                   -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-06" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            <div class="px-5 pt-14 pb-4 bg-white border-b border-slate-150 z-20 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-2">
+                    <button onclick="loadScreen('screen-05')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"><i class="fas fa-arrow-left text-xs"></i></button>
+                    <h2 class="text-sm font-extrabold text-slate-800">Current Cart</h2>
+                </div>
+                <button onclick="clearSaleCart()" class="text-slate-400 hover:text-red-500 transition-colors"><i class="fas fa-trash-alt text-xs"></i></button>
+            </div>
+
+            <!-- Cart items list -->
+            <div class="flex-1 overflow-y-auto no-scrollbar p-5 space-y-3 pb-40">
+                <div id="cart-item-list" class="space-y-3">
+                    <!-- Paracetamol strips -->
+                    <div class="bg-white border border-slate-150 p-3.5 rounded-2xl flex items-center justify-between shadow-sm">
+                        <div>
+                            <h3 class="text-xs font-bold text-slate-850">Paracetamol 500mg</h3>
+                            <p class="text-[10px] text-emerald-600 font-extrabold mt-0.5">₹25.00 / Strip</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-50 rounded-xl p-1 border border-slate-200">
+                            <button onclick="updateQty('para', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-500 font-bold hover:text-slate-800">-</button>
+                            <span id="qty-para" class="text-xs font-bold text-slate-850 w-4 text-center">2</span>
+                            <button onclick="updateQty('para', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-500 font-bold hover:text-slate-800">+</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Amoxicillin -->
+                    <div class="bg-white border border-slate-150 p-3.5 rounded-2xl flex items-center justify-between shadow-sm">
+                        <div>
+                            <h3 class="text-xs font-bold text-slate-850">Amoxicillin 250mg</h3>
+                            <p class="text-[10px] text-emerald-600 font-extrabold mt-0.5">₹40.00 / Strip</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-50 rounded-xl p-1 border border-slate-200">
+                            <button onclick="updateQty('amox', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-500 font-bold hover:text-slate-800">-</button>
+                            <span id="qty-amox" class="text-xs font-bold text-slate-850 w-4 text-center">1</span>
+                            <button onclick="updateQty('amox', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-500 font-bold hover:text-slate-800">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="loadScreen('screen-05')" class="w-full py-3.5 border-2 border-dashed border-slate-200 hover:border-emerald-350 text-slate-455 hover:text-emerald-600 bg-white rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer">
+                    <i class="fas fa-plus text-[10px]"></i> Add More Items
+                </button>
+            </div>
+
+            <!-- Cart Price Summary Sticky Footer -->
+            <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-150 p-5 rounded-t-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.06)]">
+                <div class="flex justify-between items-center mb-4">
+                    <span id="cart-item-summary" class="text-xs font-bold text-slate-400">Total Items: 3</span>
+                    <span id="cart-grand-total" class="text-lg font-extrabold text-slate-900">₹90.00</span>
+                </div>
+                <button onclick="triggerInvoiceGeneration()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-slate-950 font-extrabold py-4 rounded-2xl text-sm shadow-[0_8px_25px_rgba(16,185,129,0.15)]">
+                    Charge POS Ledger
+                </button>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 07: PROCESS RETURN                    -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-07" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            <div class="px-5 pt-14 pb-4 bg-white border-b border-slate-150 z-20 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-2">
+                    <button onclick="loadScreen('screen-04')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-550"><i class="fas fa-arrow-left text-xs"></i></button>
+                    <h2 class="text-sm font-extrabold text-slate-800">Process Return</h2>
+                </div>
+                <div class="w-4"></div>
+            </div>
+
+            <div class="p-5 flex-1 overflow-y-auto no-scrollbar">
+                <div class="relative flex items-center mb-5">
+                    <i class="fas fa-barcode absolute left-4 text-slate-400 text-xs"></i>
+                    <input type="text" value="ORD-8492" class="w-full bg-white border border-slate-200 pl-10 pr-4 py-3 rounded-xl text-xs text-slate-800 outline-none focus:border-emerald-500 font-semibold" />
+                </div>
+
+                <div class="bg-white border border-red-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="bg-red-50 p-4 border-b border-red-100 flex justify-between items-center">
+                        <div>
+                            <p class="text-xs font-bold text-slate-850">Invoice ID: ORD-8492</p>
+                            <p class="text-[9px] text-slate-455 mt-0.5">Today, 10:45 AM</p>
+                        </div>
+                        <span class="bg-red-100 text-red-600 text-[8px] font-extrabold px-2 py-0.5 rounded border border-red-200/50">Return</span>
+                    </div>
+
+                    <div class="p-4 space-y-4 bg-white">
+                        <label class="flex items-start gap-3 cursor-pointer select-none">
+                            <input type="checkbox" onchange="toggleRefundItem(this, 50.00)" class="mt-1 w-4 h-4 accent-red-500 rounded border-slate-205 cursor-pointer" checked />
+                            <div class="flex-1">
+                                <h3 class="text-xs font-bold text-slate-800">Paracetamol 500mg</h3>
+                                <p class="text-[9px] text-slate-455 mt-0.5">Qty: 2 strips x ₹25.00</p>
+                            </div>
+                            <p class="text-xs font-extrabold text-slate-850">₹50.00</p>
+                        </label>
+                        
+                        <label class="flex items-start gap-3 opacity-40 cursor-pointer select-none">
+                            <input type="checkbox" onchange="toggleRefundItem(this, 150.00)" class="mt-1 w-4 h-4 accent-red-500 rounded border-slate-205 cursor-pointer" />
+                            <div class="flex-1">
+                                <h3 class="text-xs font-bold text-slate-800">Vitamin C</h3>
+                                <p class="text-[9px] text-slate-455 mt-0.5">Qty: 1 box x ₹150.00</p>
+                            </div>
+                            <p class="text-xs font-extrabold text-slate-850">₹150.00</p>
+                        </label>
+                    </div>
+
+                    <div class="p-4 bg-slate-50 border-t border-slate-150">
+                        <button onclick="triggerRefundProcess()" id="refund-btn-element" class="w-full bg-red-500 hover:bg-red-650 text-white font-extrabold py-3.5 rounded-xl text-xs transition-colors shadow-md">
+                            Approve Refund ₹50.00
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 08: VIEW TRANSACTIONS                 -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-08" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            <div class="px-5 pt-14 pb-4 bg-white border-b border-slate-150 z-20 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-2">
+                    <button onclick="loadScreen('screen-04')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"><i class="fas fa-arrow-left text-xs"></i></button>
+                    <h2 class="text-sm font-extrabold text-slate-800">Ledger Book</h2>
+                </div>
+                <button class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-emerald-600"><i class="fas fa-filter text-xs"></i></button>
+            </div>
+
+            <div class="h-full overflow-y-auto no-scrollbar p-5 pb-12">
+                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-3.5">Today, May 20</p>
+                <div class="space-y-2 mb-6">
+                    <div class="bg-white border border-slate-150 p-3.5 rounded-xl flex justify-between items-center cursor-pointer hover:border-slate-300 transition-colors shadow-sm" onclick="loadScreen('screen-19')">
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">ORD-8492</p>
+                            <p class="text-[9px] text-slate-455 mt-0.5">2 Items • 10:45 AM</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-extrabold text-emerald-600">+₹450.00</p>
+                            <span class="text-[8px] font-extrabold bg-emerald-50 text-emerald-600 border border-emerald-100 px-2 py-0.5 rounded">Paid</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-3.5">Yesterday, May 19</p>
+                <div class="space-y-2">
+                    <div class="bg-white border border-slate-150 p-3.5 rounded-xl flex justify-between items-center shadow-sm">
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">ORD-8488</p>
+                            <p class="text-[9px] text-slate-455 mt-0.5">1 Item • 08:30 PM</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-extrabold text-emerald-600">+₹85.00</p>
+                            <span class="text-[8px] font-extrabold bg-emerald-50 text-emerald-600 border border-emerald-100 px-2 py-0.5 rounded">Paid</span>
+                        </div>
+                    </div>
+                    <div class="bg-red-50 border border-red-100 p-3.5 rounded-xl flex justify-between items-center shadow-sm">
+                        <div>
+                            <p class="text-xs font-bold text-red-650">ORD-8487 (REF)</p>
+                            <p class="text-[9px] text-slate-500 mt-0.5">1 Item • 06:15 PM</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-extrabold text-red-600">-₹120.00</p>
+                            <span class="text-[8px] font-extrabold bg-red-100 text-red-600 border border-red-200/50 px-2 py-0.5 rounded">Returned</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 09: STOCK (SALESMAN)                  -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-09" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            <div class="px-5 pt-14 pb-4 bg-white border-b border-slate-150 z-20 shadow-sm">
+                <h2 class="text-sm font-extrabold text-slate-800 mb-3">Quick Stock Lookup</h2>
+                <div class="relative flex items-center bg-slate-50 border border-slate-205 rounded-xl">
+                    <i class="fas fa-search absolute left-4 text-slate-405 text-xs"></i>
+                    <input id="salesman-stock-search" oninput="filterSalesmanStock()" type="text" placeholder="Search inventory shelves..." class="w-full bg-transparent pl-10 pr-4 py-2.5 text-xs text-slate-800 outline-none rounded-xl font-medium" />
+                </div>
+            </div>
+
+            <div class="h-full overflow-y-auto no-scrollbar p-5 pb-24">
+                <div class="grid grid-cols-2 gap-2.5" id="stock-lookup-grid-content">
+                    <div class="bg-white border border-slate-150 p-3 rounded-2xl shadow-sm">
+                        <h3 class="text-[11px] font-bold text-slate-850 mb-1 leading-tight truncate">Crocin Advance</h3>
+                        <p class="text-[9px] text-slate-455 mb-1.5">Shelf A1</p>
+                        <p class="text-base font-extrabold text-emerald-600">340 <span class="text-[9px] font-normal text-slate-400">pcs</span></p>
+                    </div>
+                    <div class="bg-white border border-slate-150 p-3 rounded-2xl shadow-sm">
+                        <h3 class="text-[11px] font-bold text-slate-850 mb-1 leading-tight truncate">Benadryl Syrup</h3>
+                        <p class="text-[9px] text-slate-455 mb-1.5">Shelf B4</p>
+                        <p class="text-base font-extrabold text-emerald-600">12 <span class="text-[9px] font-normal text-slate-400">pcs</span></p>
+                    </div>
+                    <div class="bg-red-50 border border-red-100 p-3 rounded-2xl shadow-sm">
+                        <h3 class="text-[11px] font-bold text-red-650 mb-1 leading-tight truncate">Vicks VapoRub</h3>
+                        <p class="text-[9px] text-red-500/60 mb-1.5">Shelf C2</p>
+                        <p class="text-base font-extrabold text-red-550">2 <span class="text-[8px] bg-red-100 text-red-600 border border-red-200 px-1 rounded uppercase font-bold ml-1">Low</span></p>
+                    </div>
+                    <div class="bg-white border border-slate-150 p-3 rounded-2xl shadow-sm">
+                        <h3 class="text-[11px] font-bold text-slate-850 mb-1 leading-tight truncate">Aspirin 75mg</h3>
+                        <p class="text-[9px] text-slate-455 mb-1.5">Shelf A3</p>
+                        <p class="text-base font-extrabold text-emerald-600">85 <span class="text-[9px] font-normal text-slate-400">pcs</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Bottom Navigation inside mockup emulator -->
+            <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-150 px-6 py-4 flex justify-between items-center z-20 shadow-md">
+                <div onclick="loadScreen('screen-04')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-home text-sm mb-1"></i><span class="text-[8px] font-bold">Home</span></div>
+                <div class="flex flex-col items-center text-emerald-600 cursor-pointer"><i class="fas fa-box text-sm mb-1"></i><span class="text-[8px] font-bold">Stock</span></div>
+                <div class="relative -top-6">
+                    <div class="w-12 h-12 bg-gradient-to-tr from-emerald-500 to-teal-600 rounded-full flex items-center justify-center shadow-md text-white border-4 border-slate-50 cursor-pointer">
+                        <i class="fas fa-qrcode text-xs"></i>
+                    </div>
+                </div>
+                <div onclick="loadScreen('screen-10')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-chart-line text-sm mb-1"></i><span class="text-[8px] font-bold">Reports</span></div>
+                <div onclick="loadScreen('screen-11')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-user-circle text-sm mb-1"></i><span class="text-[8px] font-bold">Profile</span></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 10: REPORTS (SALESMAN)                -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-10" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            <div class="px-5 pt-14 pb-4 bg-white border-b border-slate-150 z-20 shadow-sm">
+                <h2 class="text-sm font-extrabold text-slate-800">Daily Performance Logs</h2>
+                <p class="text-[10px] text-slate-455 font-bold uppercase mt-0.5">Weekly Progress Tracker</p>
+            </div>
+
+            <div class="h-full overflow-y-auto no-scrollbar p-5 pb-24">
+                <div class="bg-gradient-to-tr from-emerald-50 to-emerald-100/40 rounded-3xl p-5 border border-emerald-500/10 shadow-sm relative overflow-hidden mb-6">
+                    <p class="text-[10px] text-emerald-600 font-extrabold uppercase tracking-wider mb-1">Weekly Counter Sales</p>
+                    <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight mb-4">₹12,450</h1>
+                    
+                    <!-- Graph layout -->
+                    <div class="flex items-end justify-between h-20 pt-4 border-t border-slate-100">
+                        <div class="flex flex-col items-center gap-1"><div class="w-5 bg-emerald-500/30 rounded-t-lg h-12"></div><span class="text-[8px] text-slate-400 font-bold">M</span></div>
+                        <div class="flex flex-col items-center gap-1"><div class="w-5 bg-emerald-500/50 rounded-t-lg h-16"></div><span class="text-[8px] text-slate-400 font-bold">T</span></div>
+                        <div class="flex flex-col items-center gap-1"><div class="w-5 bg-emerald-500/20 rounded-t-lg h-10"></div><span class="text-[8px] text-slate-400 font-bold">W</span></div>
+                        <div class="flex flex-col items-center gap-1"><div class="w-5 bg-emerald-500 rounded-t-lg h-20 shadow-[0_-4px_12px_rgba(16,185,129,0.2)]"></div><span class="text-[8px] text-emerald-700 font-extrabold">T</span></div>
+                        <div class="flex flex-col items-center gap-1"><div class="w-5 bg-emerald-500/10 rounded-t-lg h-6"></div><span class="text-[8px] text-slate-400 font-bold">F</span></div>
+                        <div class="flex flex-col items-center gap-1"><div class="w-5 bg-slate-200 rounded-t-lg h-2"></div><span class="text-[8px] text-slate-400 font-bold">S</span></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white border border-slate-150 p-4 rounded-2xl text-center shadow-sm">
+                        <p class="text-2xl font-extrabold text-slate-850">142</p>
+                        <p class="text-[8px] font-extrabold text-slate-455 uppercase mt-1">Bills Logged</p>
+                    </div>
+                    <div class="bg-white border border-slate-150 p-4 rounded-2xl text-center shadow-sm">
+                        <p class="text-2xl font-extrabold text-slate-850">4</p>
+                        <p class="text-[8px] font-extrabold text-slate-455 uppercase mt-1">Returns Audited</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Bottom Navigation inside mockup emulator -->
+            <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-150 px-6 py-4 flex justify-between items-center z-20 shadow-md">
+                <div onclick="loadScreen('screen-04')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-home text-sm mb-1"></i><span class="text-[8px] font-bold">Home</span></div>
+                <div onclick="loadScreen('screen-09')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-box text-sm mb-1"></i><span class="text-[8px] font-bold">Stock</span></div>
+                <div class="relative -top-6">
+                    <div class="w-12 h-12 bg-gradient-to-tr from-emerald-500 to-teal-600 rounded-full flex items-center justify-center shadow-md text-white border-4 border-slate-50 cursor-pointer">
+                        <i class="fas fa-qrcode text-xs"></i>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center text-emerald-600 cursor-pointer"><i class="fas fa-chart-line text-sm mb-1"></i><span class="text-[8px] font-bold">Reports</span></div>
+                <div onclick="loadScreen('screen-11')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-user-circle text-sm mb-1"></i><span class="text-[8px] font-bold">Profile</span></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 11: PROFILE (SALESMAN)                -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-11" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            <div class="px-5 pt-14 pb-4 bg-white border-b border-slate-150 z-20 flex justify-between items-center shadow-sm">
+                <button onclick="loadScreen('screen-04')" class="w-7 h-7 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors active:scale-95">
+                    <i class="fas fa-arrow-left text-[10px]"></i>
+                </button>
+                <h2 class="text-sm font-extrabold text-slate-800">Salesman Profile</h2>
+                <i onclick="loadScreen('screen-03')" class="fas fa-sign-out-alt text-red-500 text-sm cursor-pointer hover:text-red-600 transition-colors" title="Logout"></i>
+            </div>
+
+            <div class="h-full overflow-y-auto no-scrollbar p-5 pb-24">
+                <div class="flex flex-col items-center justify-center mb-6 pt-4">
+                    <div class="relative">
+                        <img src="https://i.pravatar.cc/150?img=33" class="w-20 h-20 rounded-full border-4 border-white object-cover shadow-md" alt="Avatar" />
+                        <button class="absolute bottom-0 right-0 w-7 h-7 bg-emerald-500 text-white rounded-full border-2 border-white flex items-center justify-center hover:scale-105 transition-transform"><i class="fas fa-camera text-[10px]"></i></button>
+                    </div>
+                    <h3 class="text-base font-extrabold text-slate-800 mt-3">Rahul Sharma</h3>
+                    <p class="text-[9px] bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 rounded font-extrabold text-emerald-600 mt-1.5 uppercase">Counter Sales Lead</p>
+                </div>
+
+                <div class="space-y-3">
+                    <!-- Workspace Domain Card -->
+                    <div class="bg-white border border-slate-150 p-4 rounded-2xl flex items-center gap-4 shadow-sm hover:border-emerald-500/30 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100/50 shrink-0">
+                            <i class="fas fa-shield-alt text-sm"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[8px] font-bold text-slate-405 uppercase tracking-widest">Workspace Domain</p>
+                            <p class="text-xs font-bold text-slate-850 mt-0.5 truncate">Nexus Pharmacy Pvt Ltd.</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-slate-350 text-[9px]"></i>
+                    </div>
+
+                    <!-- Assigned Station Card -->
+                    <div class="bg-white border border-slate-150 p-4 rounded-2xl flex items-center gap-4 shadow-sm hover:border-emerald-500/30 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100/50 shrink-0">
+                            <i class="fas fa-cash-register text-sm"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[8px] font-bold text-slate-405 uppercase tracking-widest">Assigned Station</p>
+                            <p class="text-xs font-bold text-slate-850 mt-0.5 truncate">Counter Terminal 1</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-slate-350 text-[9px]"></i>
+                    </div>
+
+                    <!-- Shift Timings Card -->
+                    <div class="bg-white border border-slate-150 p-4 rounded-2xl flex items-center gap-4 shadow-sm hover:border-emerald-500/30 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100/50 shrink-0">
+                            <i class="fas fa-clock text-sm"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[8px] font-bold text-slate-405 uppercase tracking-widest">Shift Timings</p>
+                            <p class="text-xs font-bold text-slate-850 mt-0.5 truncate">09:00 AM - 06:00 PM</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-slate-350 text-[9px]"></i>
+                    </div>
+
+                    <!-- Active Roster Status Card -->
+                    <div class="bg-white border border-slate-150 p-4 rounded-2xl flex items-center gap-4 shadow-sm hover:border-emerald-500/30 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100/50 shrink-0">
+                            <i class="fas fa-user-check text-sm"></i>
+                        </div>
+                        <div class="flex-1 min-w-0 flex items-center justify-between">
+                            <div>
+                                <p class="text-[8px] font-bold text-slate-405 uppercase tracking-widest">Roster Status</p>
+                                <p class="text-xs font-bold text-slate-850 mt-0.5 truncate">Active Shift</p>
+                            </div>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800 mr-2">
+                                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse mr-1"></span> On-Duty
+                            </span>
+                        </div>
+                        <i class="fas fa-chevron-right text-slate-350 text-[9px]"></i>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-emerald-500 to-teal-600 p-5 rounded-2xl mt-5 shadow-lg flex items-center justify-between text-white">
+                    <div>
+                        <p class="text-[9px] font-extrabold uppercase tracking-widest text-emerald-100">Grand Career Ledger</p>
+                        <p class="text-xl font-extrabold">₹4,52,000</p>
+                    </div>
+                    <div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center border border-white/20"><i class="fas fa-trophy text-sm"></i></div>
+                </div>
+            </div>
+
+            <!-- Sticky Bottom Navigation inside mockup emulator -->
+            <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-150 px-6 py-4 flex justify-between items-center z-20 shadow-md">
+                <div onclick="loadScreen('screen-04')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-home text-sm mb-1"></i><span class="text-[8px] font-bold">Home</span></div>
+                <div onclick="loadScreen('screen-09')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-box text-sm mb-1"></i><span class="text-[8px] font-bold">Stock</span></div>
+                <div class="relative -top-6">
+                    <div class="w-12 h-12 bg-gradient-to-tr from-emerald-500 to-teal-600 rounded-full flex items-center justify-center shadow-md text-white border-4 border-slate-50 cursor-pointer">
+                        <i class="fas fa-qrcode text-xs"></i>
+                    </div>
+                </div>
+                <div onclick="loadScreen('screen-10')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-chart-line text-sm mb-1"></i><span class="text-[8px] font-bold">Reports</span></div>
+                <div class="flex flex-col items-center text-emerald-600 cursor-pointer"><i class="fas fa-user-circle text-sm mb-1"></i><span class="text-[8px] font-bold">Profile</span></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 12: OWNER DASHBOARD                   -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-12" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            
+            <!-- Header for Owner Portal -->
+            <div class="px-5 pt-14 pb-4 sticky top-0 bg-white border-b border-slate-150 z-20 shadow-sm">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-[9px] text-slate-500 font-extrabold uppercase tracking-widest">Enterprise Suite</p>
+                        <h2 class="text-lg font-extrabold text-slate-900">Nexus Pharma</h2>
+                    </div>
+                    <div class="flex gap-2 items-center">
+                        <button onclick="loadScreen('screen-17')" class="w-9 h-9 bg-slate-50 border border-slate-205 rounded-xl flex items-center justify-center text-slate-500 relative">
+                            <i class="far fa-bell text-xs"></i>
+                            <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+                        </button>
+                        <img onclick="loadScreen('screen-13')" src="https://i.pravatar.cc/100?img=11" class="w-9 h-9 rounded-xl border border-slate-250 shadow-sm cursor-pointer hover:scale-105 active:scale-95 transition-all" alt="Owner Avatar" title="View Owner Profile" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revenue Widget -->
+            <div class="p-5 flex-1 overflow-y-auto no-scrollbar pb-24">
+                <div class="bg-gradient-to-tr from-emerald-500 to-teal-650 rounded-3xl p-5 shadow-xl relative overflow-hidden mb-5 text-white">
+                    <div class="absolute -right-8 -top-8 w-28 h-28 bg-white/10 rounded-full blur-2xl"></div>
+                    
+                    <!-- SVG Area Sparkline -->
+                    <div class="absolute bottom-0 left-0 right-0 h-16 pointer-events-none opacity-30">
+                        <svg class="w-full h-full" viewBox="0 0 100 40" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="sparkline-grad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.6" />
+                                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M 0 35 Q 15 20, 25 28 T 50 15 T 75 10 T 100 5 L 100 40 L 0 40 Z" fill="url(#sparkline-grad)" />
+                            <path d="M 0 35 Q 15 20, 25 28 T 50 15 T 75 10 T 100 5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+
+                    <div class="relative z-10">
+                        <p class="text-[10px] text-emerald-100 font-bold uppercase tracking-wider mb-1">Store Revenue (Today)</p>
+                        <h1 class="text-3xl font-extrabold tracking-tight mb-3">₹24,580</h1>
+                        <div class="inline-flex items-center gap-1 bg-white/15 px-2.5 py-0.5 rounded-lg text-white text-[10px] font-bold">
+                            <i class="fas fa-arrow-up text-[8px]"></i> +12.5% vs yesterday
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerts Grid -->
+                <div class="grid grid-cols-2 gap-3 mb-5">
+                    <div onclick="loadScreen('screen-14')" class="bg-white border border-slate-150 p-4 rounded-2xl shadow-sm cursor-pointer hover:border-emerald-500/30 hover:-translate-y-1 hover:scale-[1.03] hover:shadow-md active:scale-[0.98] transition-all duration-300">
+                        <div class="w-7 h-7 bg-red-50 text-red-500 rounded-lg flex items-center justify-center mb-2"><i class="fas fa-exclamation-triangle text-xs"></i></div>
+                        <p class="text-xl font-extrabold text-slate-850">12</p>
+                        <p class="text-[9px] font-bold text-slate-405 uppercase mt-0.5">Low Inventory</p>
+                    </div>
+                    <div onclick="loadScreen('screen-17')" class="bg-white border border-slate-150 p-4 rounded-2xl shadow-sm cursor-pointer hover:border-emerald-500/30 hover:-translate-y-1 hover:scale-[1.03] hover:shadow-md active:scale-[0.98] transition-all duration-300">
+                        <div class="w-7 h-7 bg-amber-50 text-amber-500 rounded-lg flex items-center justify-center mb-2"><i class="fas fa-hourglass-end text-xs"></i></div>
+                        <p class="text-xl font-extrabold text-slate-850">5</p>
+                        <p class="text-[9px] font-bold text-slate-405 uppercase mt-0.5">Expiring Soon</p>
+                    </div>
+                </div>
+
+                <!-- Live Counter activity logs -->
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Live Terminal Activity</h3>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-50 text-emerald-600 border border-emerald-100/50 shadow-sm">
+                        <span class="relative flex h-1.5 w-1.5 mr-1.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                        </span>
+                        Live Now
+                    </span>
+                </div>
+                <div class="bg-white border border-slate-150 rounded-2xl p-4.5 space-y-3 shadow-sm hover:border-emerald-500/20 transition-all duration-300">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <img src="https://i.pravatar.cc/100?img=33" class="w-6 h-6 rounded-full border border-slate-200" alt="" />
+                            <div>
+                                <p class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                    Rahul (C1)
+                                    <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                                </p>
+                                <p class="text-[8px] text-slate-455">ORD-8492 • 2 mins ago</p>
+                            </div>
+                        </div>
+                        <p class="text-xs font-bold text-emerald-600">+₹450</p>
+                    </div>
+                    <div class="flex justify-between items-center border-t border-slate-100 pt-2.5">
+                        <div class="flex items-center gap-2">
+                            <img src="https://i.pravatar.cc/100?img=47" class="w-6 h-6 rounded-full border border-slate-200" alt="" />
+                            <div>
+                                <p class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                    Priya (C2)
+                                    <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full opacity-60"></span>
+                                </p>
+                                <p class="text-[8px] text-slate-455">ORD-8491 • 15 mins ago</p>
+                            </div>
+                        </div>
+                        <p class="text-xs font-bold text-emerald-600">+₹120</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Bottom Owner Navigation inside mockup emulator -->
+            <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-150 px-6 py-4 flex justify-between items-center z-20 shadow-lg">
+                <div class="flex flex-col items-center text-emerald-600 cursor-pointer"><i class="fas fa-chart-pie text-sm mb-1"></i><span class="text-[8px] font-bold">Home</span></div>
+                <div onclick="loadScreen('screen-14')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-boxes text-sm mb-1"></i><span class="text-[8px] font-bold">Inventory</span></div>
+                <div class="relative -top-6">
+                    <div onclick="loadScreen('screen-18')" class="w-12 h-12 bg-gradient-to-tr from-emerald-500 to-teal-600 rounded-full flex items-center justify-center shadow-md text-white border-4 border-slate-50 cursor-pointer">
+                        <i class="fas fa-chart-line text-sm"></i>
+                    </div>
+                </div>
+                <div onclick="loadScreen('screen-15')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-users text-sm mb-1"></i><span class="text-[8px] font-bold">Staff</span></div>
+                <div onclick="loadScreen('screen-16')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-cog text-sm mb-1"></i><span class="text-[8px] font-bold">Settings</span></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 13: PROFILE (OWNER)                   -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-13" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            <div class="px-5 pt-14 pb-4 bg-white border-b border-slate-150 z-20 flex justify-between items-center shadow-sm">
+                <div class="w-6"></div>
+                <h2 class="text-sm font-extrabold text-slate-800">Owner Profile</h2>
+                <i onclick="loadScreen('screen-03')" class="fas fa-sign-out-alt text-red-500 text-sm cursor-pointer"></i>
+            </div>
+
+            <div class="h-full overflow-y-auto no-scrollbar p-5 pb-24">
+                <div class="flex flex-col items-center justify-center mb-6 pt-4">
+                    <div class="relative mb-3">
+                        <img src="https://i.pravatar.cc/100?img=11" class="w-20 h-20 rounded-full border-4 border-white object-cover shadow-md" alt="Avatar" />
+                        <button class="absolute bottom-0 right-0 w-7 h-7 bg-emerald-550 text-white rounded-full border-2 border-white flex items-center justify-center"><i class="fas fa-camera text-[10px]"></i></button>
+                    </div>
+                    <div class="flex gap-1.5 mt-2">
+                        <span class="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[8px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">Super Admin</span>
+                        <span class="bg-amber-500/10 text-amber-600 border border-amber-500/20 text-[8px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">Pro License</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="bg-white border border-slate-150 p-4 rounded-xl flex items-center justify-between shadow-sm">
+                        <div>
+                            <p class="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Business Owner</p>
+                            <p class="text-xs font-bold text-slate-800">Vikram Singh</p>
+                        </div>
+                        <i class="fas fa-user text-slate-400 text-xs"></i>
+                    </div>
+                    <div class="bg-white border border-slate-150 p-4 rounded-xl flex items-center justify-between shadow-sm">
+                        <div>
+                            <p class="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Assigned Mobile</p>
+                            <p class="text-xs font-bold text-slate-800">+91 91234 56789</p>
+                        </div>
+                        <i class="fas fa-phone text-slate-400 text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Bottom Owner Navigation inside mockup emulator -->
+            <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-150 px-6 py-4 flex justify-between items-center z-20 shadow-lg">
+                <div onclick="loadScreen('screen-12')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-chart-pie text-sm mb-1"></i><span class="text-[8px] font-bold">Home</span></div>
+                <div onclick="loadScreen('screen-14')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-boxes text-sm mb-1"></i><span class="text-[8px] font-bold">Inventory</span></div>
+                <div class="relative -top-6">
+                    <div onclick="loadScreen('screen-18')" class="w-12 h-12 bg-gradient-to-tr from-emerald-500 to-teal-600 rounded-full flex items-center justify-center shadow-md text-white border-4 border-slate-50 cursor-pointer">
+                        <i class="fas fa-chart-line text-sm"></i>
+                    </div>
+                </div>
+                <div onclick="loadScreen('screen-15')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-users text-sm mb-1"></i><span class="text-[8px] font-bold">Staff</span></div>
+                <div onclick="loadScreen('screen-16')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-cog text-sm mb-1"></i><span class="text-[8px] font-bold">Settings</span></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 14: INVENTORY (OWNER)                 -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-14" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            <div class="px-5 pt-14 pb-4 bg-white border-b border-slate-150 z-20 flex justify-between items-center shadow-sm">
+                <h2 class="text-sm font-extrabold text-slate-800">Master Inventory</h2>
+                <button onclick="toggleAddProductModal(true)" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white px-3.5 py-1.5 rounded-lg text-[10px] font-extrabold flex items-center gap-1 transition-all shadow-sm">
+                    <i class="fas fa-plus text-[8px]"></i> Add Item
+                </button>
+            </div>
+            
+            <div class="p-5 flex-1 overflow-y-auto no-scrollbar pb-24">
+                <div class="relative flex items-center mb-5">
+                    <i class="fas fa-search absolute left-4 text-slate-400 text-xs"></i>
+                    <input id="owner-inventory-search" oninput="filterOwnerInventory()" type="text" placeholder="Search batch, brand or chemical..." class="w-full bg-white border border-slate-200 pl-10 pr-4 py-2.5 rounded-xl text-xs text-slate-800 outline-none focus:border-emerald-500 font-medium" />
+                </div>
+                
+                <div class="flex justify-between items-center mb-3">
+                    <p class="text-[9px] font-bold text-slate-405 uppercase tracking-widest" id="lbl-master-products-count">All Products (5 Stocks)</p>
+                    <i class="fas fa-sort-amount-down text-slate-400 text-xs cursor-pointer"></i>
+                </div>
+
+                <div class="space-y-2.5" id="owner-inventory-item-list">
+                    <div class="bg-white border border-slate-150 p-3.5 rounded-2xl flex items-center gap-3 shadow-sm">
+                        <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-650 border border-emerald-100"><i class="fas fa-pills text-sm"></i></div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="text-xs font-bold text-slate-850 truncate">Dolo 650</h3>
+                            <p class="text-[9px] text-slate-455 mt-0.5">Exp: 12/2025 • ₹30.00/strip</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-extrabold text-emerald-600">500 <span class="text-[9px] text-slate-400 font-bold">units</span></p>
+                            <i class="fas fa-chevron-right text-slate-400 text-[8px] mt-1"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border border-slate-150 p-3.5 rounded-2xl flex items-center gap-3 shadow-sm">
+                        <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-650 border border-emerald-100"><i class="fas fa-prescription-bottle-alt text-sm"></i></div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="text-xs font-bold text-slate-850 truncate">Benadryl Syrup</h3>
+                            <p class="text-[9px] text-slate-455 mt-0.5">Exp: 08/2024 • ₹120.00/btl</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-extrabold text-emerald-650">12 <span class="text-[9px] text-slate-400 font-bold">units</span></p>
+                            <i class="fas fa-chevron-right text-slate-400 text-[8px] mt-1"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-red-50 border border-red-100 p-3.5 rounded-2xl flex items-center gap-3 shadow-sm">
+                        <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-red-500 border border-red-50"><i class="fas fa-pump-medical text-sm"></i></div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="text-xs font-bold text-red-650 truncate">Vicks VapoRub</h3>
+                            <p class="text-[9px] text-red-405 mt-0.5">Exp: 01/2026 • ₹85.00/box</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-extrabold text-red-600">2 <span class="text-[9px] text-red-400 font-bold">units</span></p>
+                            <span class="text-[8px] bg-red-100 text-red-600 border border-red-200/50 px-1.5 py-0.5 rounded font-extrabold uppercase mt-1 inline-block">Low</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Physical Add Product Modal Overlay inside mockup screen -->
+            <div id="add-product-overlay" class="absolute inset-0 bg-white/95 backdrop-blur-sm z-30 flex flex-col p-6 pt-16 justify-between transform translate-y-full transition-transform duration-300">
+                <div class="space-y-5">
+                    <div class="flex justify-between items-center mb-2">
+                        <h2 class="text-base font-extrabold text-slate-900">Add New Medicine</h2>
+                        <button onclick="toggleAddProductModal(false)" class="text-slate-400 hover:text-slate-650"><i class="fas fa-times text-sm"></i></button>
+                    </div>
+                    <div>
+                        <label class="text-[9px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5 block">Brand Name</label>
+                        <input id="new-item-name" type="text" placeholder="e.g. Dolo 650" class="w-full bg-slate-50 border border-slate-205 text-slate-900 px-4 py-3.5 rounded-xl text-xs outline-none focus:border-emerald-500" />
+                    </div>
+                    <div>
+                        <label class="text-[9px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5 block">Stock Qty & Shelf location</label>
+                        <div class="flex gap-3">
+                            <input id="new-item-stock" type="number" placeholder="50" class="w-1/2 bg-slate-50 border border-slate-205 text-slate-900 px-4 py-3.5 rounded-xl text-xs outline-none focus:border-emerald-500" />
+                            <input id="new-item-shelf" type="text" placeholder="Shelf A2" class="w-1/2 bg-slate-50 border border-slate-205 text-slate-900 px-4 py-3.5 rounded-xl text-xs outline-none focus:border-emerald-500" />
+                        </div>
+                    </div>
+                </div>
+                <button onclick="saveNewProduct()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold py-4 rounded-xl text-xs tracking-wide shadow-md">
+                    Save Master Stock
+                </button>
+            </div>
+
+            <!-- Sticky Bottom Owner Navigation inside mockup emulator -->
+            <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-150 px-6 py-4 flex justify-between items-center z-20 shadow-lg">
+                <div onclick="loadScreen('screen-12')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-chart-pie text-sm mb-1"></i><span class="text-[8px] font-bold">Home</span></div>
+                <div class="flex flex-col items-center text-emerald-600 cursor-pointer"><i class="fas fa-boxes text-sm mb-1"></i><span class="text-[8px] font-bold">Inventory</span></div>
+                <div class="relative -top-6">
+                    <div onclick="loadScreen('screen-18')" class="w-12 h-12 bg-gradient-to-tr from-emerald-500 to-teal-600 rounded-full flex items-center justify-center shadow-md text-white border-4 border-slate-50 cursor-pointer">
+                        <i class="fas fa-chart-line text-sm"></i>
+                    </div>
+                </div>
+                <div onclick="loadScreen('screen-15')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-users text-sm mb-1"></i><span class="text-[8px] font-bold">Staff</span></div>
+                <div onclick="loadScreen('screen-16')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-cog text-sm mb-1"></i><span class="text-[8px] font-bold">Settings</span></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 15: MANAGE STAFF                      -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-15" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            <div class="px-5 pt-14 pb-4 bg-white border-b border-slate-150 z-20 flex justify-between items-center shadow-sm">
+                <h2 class="text-sm font-extrabold text-slate-800">Staff Roster</h2>
+                <button class="w-8 h-8 bg-slate-50 text-emerald-600 border border-slate-205 rounded-full flex items-center justify-center hover:bg-slate-100"><i class="fas fa-user-plus text-[10px]"></i></button>
+            </div>
+            
+            <div class="p-5 flex-1 overflow-y-auto no-scrollbar pb-24">
+                <div class="space-y-3" id="staff-roster-list-content">
+                    <div class="flex items-center justify-between p-3.5 bg-white border border-slate-150 rounded-2xl shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <img src="https://i.pravatar.cc/100?img=33" class="w-9 h-9 rounded-xl object-cover border border-slate-200" alt="Staff" />
+                            <div>
+                                <h3 class="text-xs font-bold text-slate-800">Rahul Sharma</h3>
+                                <p class="text-[9px] text-slate-455 mt-0.5">Sales (Counter 1)</p>
+                            </div>
+                        </div>
+                        <span class="bg-emerald-50 text-emerald-600 border border-emerald-100 text-[8px] font-extrabold px-2 py-0.5 rounded-full uppercase">Active</span>
+                    </div>
+
+                    <div class="flex items-center justify-between p-3.5 bg-white border border-slate-150 rounded-2xl shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <img src="https://i.pravatar.cc/100?img=47" class="w-9 h-9 rounded-xl object-cover border border-slate-200" alt="Staff" />
+                            <div>
+                                <h3 class="text-xs font-bold text-slate-800">Priya Patel</h3>
+                                <p class="text-[9px] text-slate-455 mt-0.5">Sales (Counter 2)</p>
+                            </div>
+                        </div>
+                        <span class="bg-emerald-50 text-emerald-600 border border-emerald-100 text-[8px] font-extrabold px-2 py-0.5 rounded-full uppercase">Active</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Bottom Owner Navigation inside mockup emulator -->
+            <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-150 px-6 py-4 flex justify-between items-center z-20 shadow-lg">
+                <div onclick="loadScreen('screen-12')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-chart-pie text-sm mb-1"></i><span class="text-[8px] font-bold">Home</span></div>
+                <div onclick="loadScreen('screen-14')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-boxes text-sm mb-1"></i><span class="text-[8px] font-bold">Inventory</span></div>
+                <div class="relative -top-6">
+                    <div onclick="loadScreen('screen-18')" class="w-12 h-12 bg-gradient-to-tr from-emerald-500 to-teal-600 rounded-full flex items-center justify-center shadow-md text-white border-4 border-slate-50 cursor-pointer">
+                        <i class="fas fa-chart-line text-sm"></i>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center text-emerald-600 cursor-pointer"><i class="fas fa-users text-sm mb-1"></i><span class="text-[8px] font-bold">Staff</span></div>
+                <div onclick="loadScreen('screen-16')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-cog text-sm mb-1"></i><span class="text-[8px] font-bold">Settings</span></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 16: SETTINGS                          -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-16" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            <div class="px-5 pt-14 pb-4 bg-white border-b border-slate-150 z-20 shadow-sm">
+                <h2 class="text-sm font-extrabold text-slate-800">App Settings</h2>
+            </div>
+            
+            <div class="p-5 flex-1 overflow-y-auto no-scrollbar pb-24 space-y-5">
+                <div>
+                    <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-2.5 ml-1">Workspace Config</p>
+                    <div class="bg-white rounded-2xl border border-slate-150 overflow-hidden shadow-sm">
+                        <!-- Dark Mode Toggle -->
+                        <div class="p-4 border-b border-slate-100 flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 bg-slate-100 rounded-xl flex items-center justify-center text-slate-500"><i class="fas fa-moon"></i></div>
+                                <span class="text-xs font-bold text-slate-800">Interface Dark Mode</span>
+                            </div>
+                            <div onclick="toggleMockTheme()" class="w-10 h-6 bg-slate-200 border border-slate-350 rounded-full relative cursor-pointer flex items-center p-0.5 transition-colors duration-300">
+                                <div id="setting-toggle-knob" class="w-4 h-4 bg-slate-400 rounded-full shadow-sm transform transition-transform duration-300 translate-x-0"></div>
+                            </div>
+                        </div>
+
+                        <!-- Auto Backup toggle -->
+                        <div class="p-4 border-b border-slate-100 flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 border border-emerald-100"><i class="fas fa-cloud-upload-alt"></i></div>
+                                <span class="text-xs font-bold text-slate-800">Auto Cloud Sync</span>
+                            </div>
+                            <div class="w-10 h-6 bg-emerald-500 rounded-full relative cursor-pointer p-1"><div class="w-4 h-4 bg-white rounded-full absolute top-1 right-1 shadow-sm"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Bottom Owner Navigation inside mockup emulator -->
+            <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-150 px-6 py-4 flex justify-between items-center z-20 shadow-lg">
+                <div onclick="loadScreen('screen-12')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-chart-pie text-sm mb-1"></i><span class="text-[8px] font-bold">Home</span></div>
+                <div onclick="loadScreen('screen-14')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-boxes text-sm mb-1"></i><span class="text-[8px] font-bold">Inventory</span></div>
+                <div class="relative -top-6">
+                    <div onclick="loadScreen('screen-18')" class="w-12 h-12 bg-gradient-to-tr from-emerald-500 to-teal-600 rounded-full flex items-center justify-center shadow-md text-white border-4 border-slate-50 cursor-pointer">
+                        <i class="fas fa-chart-line text-sm"></i>
+                    </div>
+                </div>
+                <div onclick="loadScreen('screen-15')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-users text-sm mb-1"></i><span class="text-[8px] font-bold">Staff</span></div>
+                <div class="flex flex-col items-center text-emerald-600 cursor-pointer"><i class="fas fa-cog text-sm mb-1"></i><span class="text-[8px] font-bold">Settings</span></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 17: NOTIFICATIONS                     -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-17" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            <div class="px-5 pt-14 pb-4 bg-white border-b border-slate-150 z-20 flex justify-between items-center shadow-sm">
+                <h2 class="text-sm font-extrabold text-slate-800">App Alerts</h2>
+                <button onclick="clearNotifications()" class="bg-slate-100 text-slate-550 border border-slate-205 text-[8px] font-extrabold px-2.5 py-1 rounded-lg">Mark all read</button>
+            </div>
+            
+            <div class="p-5 h-full overflow-y-auto no-scrollbar space-y-4">
+                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest ml-1">Today</p>
+                <div class="space-y-3" id="notifications-list-container">
+                    <div class="bg-red-50 p-4 rounded-2xl border border-red-100 flex gap-3 shadow-sm relative overflow-hidden">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-red-500"></div>
+                        <div class="w-8 h-8 rounded-xl bg-red-100 text-red-500 flex items-center justify-center flex-shrink-0 border border-red-100/50"><i class="fas fa-exclamation-triangle text-xs"></i></div>
+                        <div>
+                            <h3 class="text-xs font-bold text-red-750">Critical Stock Warning</h3>
+                            <p class="text-[10px] text-slate-600 mt-0.5">Vicks VapoRub is down to 2 units. Reorder immediately.</p>
+                            <p class="text-[8px] font-bold text-red-400 mt-2 uppercase tracking-wider">10 mins ago</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 18: ANALYTICS (OWNER)                 -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-18" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            <div class="px-5 pt-14 pb-0 bg-white border-b border-slate-150 z-20 shadow-sm">
+                <h2 class="text-sm font-extrabold text-slate-800 mb-3">Enterprise Analytics</h2>
+                <div class="flex text-xs font-bold text-slate-400">
+                    <div onclick="updateAnalyticsTab('today')" id="tab-anal-today" class="flex-1 pb-3 text-slate-850 border-b-2 border-emerald-500 text-center cursor-pointer font-extrabold">Today</div>
+                    <div onclick="updateAnalyticsTab('weekly')" id="tab-anal-weekly" class="flex-1 pb-3 text-center cursor-pointer hover:text-slate-600">Weekly</div>
+                    <div onclick="updateAnalyticsTab('monthly')" id="tab-anal-monthly" class="flex-1 pb-3 text-center cursor-pointer hover:text-slate-600">Monthly</div>
+                </div>
+            </div>
+            
+            <div class="p-5 h-full overflow-y-auto no-scrollbar pb-24 space-y-5">
+                <div class="bg-gradient-to-tr from-slate-50 to-slate-100 rounded-3xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+                    <p class="text-[10px] text-slate-500 font-bold uppercase mb-1 tracking-wider">Gross Analytical Revenue</p>
+                    <h1 id="lbl-analytics-rev" class="text-3xl font-extrabold text-slate-900 mb-3">₹24,580</h1>
+                    <!-- Smooth animated chart vector representation -->
+                    <svg id="svg-analytics-line" viewBox="0 0 100 30" class="w-full h-12 stroke-emerald-550 fill-none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M0 25 L15 22 L30 28 L45 15 L60 18 L75 10 L90 12 L100 5"></path>
+                    </svg>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white border border-slate-150 p-4 rounded-2xl shadow-sm">
+                        <div class="w-7 h-7 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center mb-2"><i class="fas fa-file-invoice text-xs"></i></div>
+                        <p class="text-xl font-extrabold text-slate-850">142</p>
+                        <p class="text-[9px] font-bold text-slate-400 uppercase mt-0.5">Total Bills</p>
+                    </div>
+                    <div class="bg-white border border-slate-150 p-4 rounded-2xl shadow-sm">
+                        <div class="w-7 h-7 bg-purple-50 text-purple-650 rounded-lg flex items-center justify-center mb-2"><i class="fas fa-wallet text-xs"></i></div>
+                        <p class="text-xl font-extrabold text-slate-850">₹173</p>
+                        <p class="text-[9px] font-bold text-slate-400 uppercase mt-0.5">Avg Bill Value</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Bottom Owner Navigation inside mockup emulator -->
+            <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-150 px-6 py-4 flex justify-between items-center z-20 shadow-lg">
+                <div onclick="loadScreen('screen-12')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-chart-pie text-sm mb-1"></i><span class="text-[8px] font-bold">Home</span></div>
+                <div onclick="loadScreen('screen-14')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-boxes text-sm mb-1"></i><span class="text-[8px] font-bold">Inventory</span></div>
+                <div class="relative -top-6">
+                    <div onclick="loadScreen('screen-18')" class="w-12 h-12 bg-gradient-to-tr from-emerald-500 to-teal-600 rounded-full flex items-center justify-center shadow-md text-white border-4 border-slate-50 cursor-pointer">
+                        <i class="fas fa-chart-line text-sm"></i>
+                    </div>
+                </div>
+                <div onclick="loadScreen('screen-15')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-users text-sm mb-1"></i><span class="text-[8px] font-bold">Staff</span></div>
+                <div onclick="loadScreen('screen-16')" class="flex flex-col items-center text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-cog text-sm mb-1"></i><span class="text-[8px] font-bold">Settings</span></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 19: PDF DOWNLOAD                      -->
+        <!-- ============================================ -->
+        <div id="tpl-screen-19" class="h-full flex flex-col bg-slate-50 relative overflow-hidden select-none">
+            <div class="px-5 pt-14 pb-4 flex justify-between items-center text-slate-800 bg-white z-20 border-b border-slate-200 shadow-sm">
+                <button onclick="loadScreen('screen-08')" class="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-850"><i class="fas fa-times text-xs"></i></button>
+                <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-500">Report Terminal</h2>
+                <i class="fas fa-share-alt text-slate-500 text-sm px-2 cursor-pointer hover:text-slate-850"></i>
+            </div>
+            
+            <div class="h-full overflow-y-auto no-scrollbar p-5 pb-36">
+                <!-- Thermal paper receipt mockup -->
+                <div class="bg-white min-h-[380px] rounded-2xl p-5 shadow-lg relative text-slate-950 border border-slate-200">
+                    <div class="absolute -top-1.5 left-1/2 -translate-x-1/2 w-8 h-3.5 bg-slate-200 rounded-b-xl border-t border-slate-300"></div>
+                    
+                    <div class="border-b border-dashed border-slate-300 pb-4 mb-4 text-center">
+                        <h1 class="font-extrabold text-slate-900 text-base uppercase tracking-wider">Nexus Pharmacy</h1>
+                        <p class="text-[8px] text-slate-500 mt-0.5">123 Health Ave, New Delhi - 110001</p>
+                        <p class="text-[8px] text-slate-500">GSTIN: 07AADCS1485G1ZX</p>
+                        <h2 class="text-[9px] font-extrabold text-white uppercase tracking-widest mt-3.5 bg-slate-950 inline-block px-3 py-1 rounded-full">Weekly Sales Report</h2>
+                    </div>
+                    
+                    <div class="flex justify-between text-[8px] font-bold text-slate-500 mb-4">
+                        <div>
+                            <p>Date: May 12 - May 19</p>
+                            <p>Operator: Super Admin</p>
+                        </div>
+                        <div class="text-right">
+                            <p>RPT-0922</p>
+                        </div>
+                    </div>
+
+                    <table class="w-full text-[9px] text-slate-700 mb-4">
+                        <thead class="border-y border-dashed border-slate-300">
+                            <tr>
+                                <th class="py-2 text-left font-extrabold w-1/2">Metric Flow</th>
+                                <th class="py-2 text-right font-extrabold">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr><td class="py-2 font-medium">Gross Sales (Total)</td><td class="py-2 text-right font-extrabold text-slate-900">₹84,200.00</td></tr>
+                            <tr><td class="py-2 font-medium">Total Items Sold</td><td class="py-2 text-right font-extrabold text-slate-900">4,291 units</td></tr>
+                            <tr><td class="py-2 font-medium">Discounts Allowed</td><td class="py-2 text-right font-extrabold text-slate-900">-₹2,140.00</td></tr>
+                            <tr><td class="py-2 font-medium text-red-655">Approved Returns</td><td class="py-2 text-right font-extrabold text-red-500">-₹1,150.00</td></tr>
+                            <tr class="bg-slate-50"><td class="py-2 font-extrabold pl-1.5 text-slate-900">Net Ledger Revenue</td><td class="py-2 text-right font-extrabold text-emerald-650 pr-1.5">₹80,910.00</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Sticky system receipt options -->
+            <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-5 flex gap-3 shadow-[0_-8px_30px_rgba(0,0,0,0.06)]">
+                <button onclick="triggerShareLink()" class="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-750 font-extrabold py-3.5 rounded-xl text-xs flex items-center justify-center gap-2 border border-slate-200 transition-colors">
+                    <i class="fas fa-share-alt text-[10px]"></i> Share Link
+                </button>
+                <button onclick="triggerReceiptDownload()" class="flex-[1.5] bg-gradient-to-r from-emerald-500 to-teal-650 hover:from-emerald-600 hover:to-teal-700 text-slate-950 font-extrabold py-3.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md">
+                    <i class="fas fa-file-pdf text-[10px]"></i> Save Document
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MAIN CORE INTERACTIVE EMBEDDED ENGINE SCRIPTS -->
+    <script>
+        // Track core states
+        let activeScreenId = 'screen-01';
+        let viewMode = 'simulator'; // simulator | grid
+        let targetTheme = 'light'; // light | dark (for the mockup screens)
+        let loginRole = 'staff'; // staff | owner
+        let globalAccent = 'emerald'; // emerald | indigo | rose
+        
+        let cartItemsCount = 0;
+        let cartGrandTotal = 0.00;
+        let paraQty = 2;
+        let amoxQty = 1;
+        
+        // Master list of 19 screens
+        const appScreensList = [
+            { id: 'screen-01', name: 'Splash Screen', template: 'tpl-screen-01', category: 'onboard', label: '01. Splash Screen', role: 'guest' },
+            { id: 'screen-02', name: 'Welcome Onboard', template: 'tpl-screen-02', category: 'onboard', label: '02. Welcome Screen', role: 'guest' },
+            { id: 'screen-03', name: 'Gatekeeper Login', template: 'tpl-screen-03', category: 'onboard', label: '03. Login Screen', role: 'guest' },
+            { id: 'screen-04', name: 'Sales Dashboard', template: 'tpl-screen-04', category: 'sales', label: '04. Sales Dashboard', role: 'staff' },
+            { id: 'screen-05', name: 'Product Search', template: 'tpl-screen-05', category: 'sales', label: '05. Search Results', role: 'staff' },
+            { id: 'screen-06', name: 'New Sale (Cart)', template: 'tpl-screen-06', category: 'sales', label: '06. New Sale (Cart)', role: 'staff' },
+            { id: 'screen-07', name: 'Process Return', template: 'tpl-screen-07', category: 'sales', label: '07. Process Return', role: 'staff' },
+            { id: 'screen-08', name: 'Ledger Book', template: 'tpl-screen-08', category: 'sales', label: '08. View Transactions', role: 'staff' },
+            { id: 'screen-09', name: 'Quick Stock Look', template: 'tpl-screen-09', category: 'stock', label: '09. Stock (Salesman)', role: 'staff' },
+            { id: 'screen-10', name: 'Performance Logs', template: 'tpl-screen-10', category: 'owner', label: '10. Reports (Salesman)', role: 'staff' },
+            { id: 'screen-11', name: 'Salesman Profile', template: 'tpl-screen-11', category: 'utils', label: '11. Profile (Salesman)', role: 'staff' },
+            { id: 'screen-12', name: 'Owner Dashboard', template: 'tpl-screen-12', category: 'owner', label: '12. Owner Dashboard', role: 'owner' },
+            { id: 'screen-13', name: 'Admin Profile', template: 'tpl-screen-13', category: 'utils', label: '13. Profile (Owner)', role: 'owner' },
+            { id: 'screen-14', name: 'Master Inventory', template: 'tpl-screen-14', category: 'stock', label: '14. Inventory (Owner)', role: 'owner' },
+            { id: 'screen-15', name: 'Staff Roster', template: 'tpl-screen-15', category: 'owner', label: '15. Manage Staff', role: 'owner' },
+            { id: 'screen-16', name: 'App Settings', template: 'tpl-screen-16', category: 'utils', label: '16. Settings', role: 'owner' },
+            { id: 'screen-17', name: 'Notification Hub', template: 'tpl-screen-17', category: 'utils', label: '17. Notifications', role: 'owner' },
+            { id: 'screen-18', name: 'Global Analytics', template: 'tpl-screen-18', category: 'owner', label: '18. Analytics (Owner)', role: 'owner' },
+            { id: 'screen-19', name: 'PDF Invoice Roll', template: 'tpl-screen-19', category: 'utils', label: '19. PDF Download', role: 'guest' }
+        ];
+
+        // Bootstrap applications
+        window.addEventListener('load', () => {
+            // Prefix all sub-element IDs inside the template repository to prevent DOM ID collisions
+            const templatesContainer = document.getElementById('screen-templates');
+            if (templatesContainer) {
+                for (let i = 0; i < templatesContainer.children.length; i++) {
+                    const template = templatesContainer.children[i];
+                    const elementsWithId = template.querySelectorAll('[id]');
+                    elementsWithId.forEach(el => {
+                        if (el.id && !el.id.startsWith('tpl-')) {
+                            el.id = 'tpl-' + el.id;
+                        }
+                    });
+                }
+            }
+
+            loadScreen('screen-01');
+            buildGridShowroom();
+            
+            // Subtle Dynamic Island greeting showing the active preference on startup
+            setTimeout(() => {
+                triggerDynamicIslandText("Light Mode Preferred");
+            }, 800);
+            
+            // Auto play splash screen progress to welcome onboard screen
+            setTimeout(() => {
+                if (activeScreenId === 'screen-01') {
+                    loadScreen('screen-02');
+                }
+            }, 3000);
+        });
+
+        // Load targeted mockup screen into emulator viewport
+        function loadScreen(screenId) {
+            activeScreenId = screenId;
+            const screen = appScreensList.find(s => s.id === screenId);
+            if (!screen) return;
+            
+            // Highlight sidebar item
+            appScreensList.forEach(s => {
+                const navBtn = document.getElementById(`nav-${s.id}`);
+                if (navBtn) {
+                    if (s.id === screenId) {
+                        navBtn.className = "w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group bg-emerald-500 text-slate-950 font-extrabold shadow-sm border border-emerald-600/10";
+                        const span = navBtn.querySelector('span');
+                        if (span) span.className = "truncate text-slate-950";
+                    } else {
+                        navBtn.className = "w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between group text-slate-550 hover:text-slate-800 hover:bg-slate-50";
+                        const span = navBtn.querySelector('span');
+                        if (span) span.className = "truncate";
+                    }
+                }
+            });
+
+            // Get template HTML content
+            const templateElement = document.getElementById(screen.template);
+            if (!templateElement) return;
+            
+            const viewport = document.getElementById('emulator-screen-viewport');
+            viewport.innerHTML = templateElement.outerHTML;
+            
+            if (viewport.firstElementChild) {
+                const root = viewport.firstElementChild;
+                root.id = 'active-screen-view';
+                root.classList.remove('hidden');
+                
+                // Strip the tpl- prefix from sub-elements inside the viewport
+                const subElements = root.querySelectorAll('[id]');
+                subElements.forEach(el => {
+                    if (el.id && el.id.startsWith('tpl-')) {
+                        el.id = el.id.substring(4);
+                    }
+                });
+            }
+            
+            // Apply current mockup theme class (light/dark)
+            setViewportTheme(targetTheme);
+            
+            // Highlight active user state in workspace panel info
+            updateStatePanelInfo(screen);
+
+            // Re-apply current interactive counter data dynamically if inside screen 6
+            if (screenId === 'screen-06') {
+                updateCartVisuals();
+            }
+            if (screenId === 'screen-05') {
+                updateLocalSearchFloatBadge();
+            }
+        }
+
+        // View Mode Swapper (Simulator view vs Grid catalog canvas view)
+        function switchViewMode(mode) {
+            viewMode = mode;
+            const simulatorWorkspace = document.getElementById('workspace-simulator');
+            const gridWorkspace = document.getElementById('workspace-grid');
+            
+            const btnSimulator = document.getElementById('btn-view-simulator');
+            const btnGrid = document.getElementById('btn-view-grid');
+
+            if (mode === 'simulator') {
+                simulatorWorkspace.classList.remove('hidden');
+                gridWorkspace.classList.add('hidden');
+                btnSimulator.className = "px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 flex items-center gap-2 bg-emerald-500 text-slate-950 shadow-sm font-extrabold";
+                btnGrid.className = "px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 flex items-center gap-2 text-slate-500 hover:text-slate-900";
+                
+                // Sync emulator view with whatever screen is chosen
+                loadScreen(activeScreenId);
+            } else {
+                simulatorWorkspace.classList.add('hidden');
+                gridWorkspace.classList.remove('hidden');
+                btnSimulator.className = "px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 flex items-center gap-2 text-slate-500 hover:text-slate-900";
+                btnGrid.className = "px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 flex items-center gap-2 bg-emerald-500 text-slate-950 shadow-sm font-extrabold";
+                
+                // Rebuild grid catalog to verify it holds the newest screen enhancements
+                buildGridShowroom();
+            }
+        }
+
+        // Toggle screen visual light/dark adaptive variables
+        function toggleMockTheme() {
+            targetTheme = (targetTheme === 'light') ? 'dark' : 'light';
+            
+            // Change top navbar theme button icon
+            const icon = document.getElementById('theme-toggle-icon');
+            if (targetTheme === 'light') {
+                icon.className = "fas fa-sun text-sm";
+            } else {
+                icon.className = "fas fa-moon text-sm text-emerald-500";
+            }
+
+            // Sync layout themes
+            if (viewMode === 'simulator') {
+                loadScreen(activeScreenId);
+            } else {
+                buildGridShowroom();
+            }
+            
+            // Sync settings switches visual in Screen 16
+            const switchKnob = document.getElementById('setting-toggle-knob');
+            if (switchKnob) {
+                if (targetTheme === 'dark') {
+                    switchKnob.className = "w-4 h-4 bg-emerald-500 rounded-full shadow-sm transform transition-transform duration-300 translate-x-4";
+                    switchKnob.parentElement.className = "w-10 h-6 bg-slate-950 border border-slate-800 rounded-full relative cursor-pointer flex items-center p-0.5 transition-colors duration-300";
+                } else {
+                    switchKnob.className = "w-4 h-4 bg-slate-400 rounded-full shadow-sm transform transition-transform duration-300 translate-x-0";
+                    switchKnob.parentElement.className = "w-10 h-6 bg-slate-200 border border-slate-300 rounded-full relative cursor-pointer flex items-center p-0.5 transition-colors duration-300";
+                }
+            }
+        }
+
+        // Programmatically set viewport theme
+        function setViewportTheme(theme) {
+            const viewport = document.getElementById('emulator-screen-viewport');
+            if (!viewport) return;
+            
+            // We search for elements styling background colors inside mock viewport
+            const rootScreenDiv = viewport.firstElementChild;
+            if (rootScreenDiv) {
+                if (theme === 'dark') {
+                    rootScreenDiv.classList.remove('bg-slate-50', 'bg-white', 'bg-emerald-500');
+                    rootScreenDiv.classList.add('bg-slate-950', 'text-white');
+                    
+                    // Replace generic card background classes inside mockup screens to darkmode alternatives
+                    viewport.querySelectorAll('.bg-white').forEach(el => {
+                        el.classList.remove('bg-white');
+                        el.classList.add('bg-slate-900', 'border-slate-800');
+                    });
+                    viewport.querySelectorAll('.text-slate-800').forEach(el => {
+                        el.classList.remove('text-slate-800');
+                        el.classList.add('text-white');
+                    });
+                    viewport.querySelectorAll('.text-slate-900').forEach(el => {
+                        el.classList.remove('text-slate-900');
+                        el.classList.add('text-white');
+                    });
+                    viewport.querySelectorAll('.bg-slate-50').forEach(el => {
+                        el.classList.remove('bg-slate-50');
+                        el.classList.add('bg-slate-950');
+                    });
+                } else {
+                    // Default Light theme styles loaded
+                }
+            }
+        }
+
+        // Customise target brand color globally
+        function setGlobalAccent(accent) {
+            globalAccent = accent;
+            triggerDynamicIslandText(`Accent: ${accent.toUpperCase()}`);
+        }
+
+        // Toggle sidebar group accordion folders
+        function toggleSidebarGroup(groupId) {
+            const folder = document.getElementById(groupId);
+            const icon = document.getElementById(`icon-${groupId}`);
+            if (folder && icon) {
+                if (folder.classList.contains('hidden')) {
+                    folder.classList.remove('hidden');
+                    icon.classList.remove('rotate-180');
+                } else {
+                    folder.classList.add('hidden');
+                    icon.classList.add('rotate-180');
+                }
+            }
+        }
+
+        // Search flow pages from sidebar search input
+        function filterSidebarScreens() {
+            const query = document.getElementById('sidebar-search').value.toLowerCase();
+            appScreensList.forEach(s => {
+                const navBtn = document.getElementById(`nav-${s.id}`);
+                if (navBtn) {
+                    if (s.name.toLowerCase().includes(query) || s.label.toLowerCase().includes(query)) {
+                        navBtn.classList.remove('hidden');
+                    } else {
+                        navBtn.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        // Build the Multi-Screen Grid Catalog Room
+        function buildGridShowroom() {
+            const gridContainer = document.getElementById('catalog-screens-grid');
+            gridContainer.innerHTML = '';
+            
+            appScreensList.forEach((s) => {
+                const cardWrapper = document.createElement('div');
+                cardWrapper.className = "flex flex-col items-center group relative";
+                
+                const isSelected = s.id === activeScreenId;
+                
+                cardWrapper.innerHTML = `
+                    <div class="relative w-[300px] h-[620px] bg-slate-900 border ${isSelected ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-800'} rounded-[36px] p-2 flex flex-col transition-all duration-300 transform group-hover:scale-[1.02] shadow-xl overflow-hidden cursor-pointer" onclick="selectScreenFromGrid('${s.id}')">
+                        
+                        <!-- Mini Notch status bar -->
+                        <div class="absolute top-3.5 left-1/2 -translate-x-1/2 w-20 h-4 bg-slate-950 rounded-full z-40 flex items-center justify-center">
+                            <span class="text-[6px] text-slate-500 font-bold uppercase tracking-widest">POS</span>
+                        </div>
+                        
+                        <!-- Embed screen frame inside catalog -->
+                        <div id="grid-screen-frame-${s.id}" class="w-full h-full bg-white rounded-[28px] overflow-hidden flex flex-col relative border border-slate-205 shadow-inner">
+                            ${document.getElementById(s.template).outerHTML}
+                        </div>
+                    </div>
+                    <div class="mt-3 text-center">
+                        <p class="text-xs font-bold text-slate-700">${s.label}</p>
+                        <p class="text-[9px] font-bold text-slate-400 uppercase mt-0.5 tracking-wider">${s.role.toUpperCase()} SPACE</p>
+                    </div>
+                `;
+                
+                gridContainer.appendChild(cardWrapper);
+                
+                // Adjust viewport and strip/re-prefix sub-element IDs
+                const innerViewport = document.getElementById(`grid-screen-frame-${s.id}`);
+                if (innerViewport) {
+                    const innerRoot = innerViewport.firstElementChild;
+                    if (innerRoot) {
+                        innerRoot.id = `grid-screen-view-${s.id}`;
+                        innerRoot.classList.remove('hidden');
+                        
+                        // Prefix all internal IDs inside showroom to keep them distinct
+                        const subElements = innerRoot.querySelectorAll('[id]');
+                        subElements.forEach(el => {
+                            el.id = `grid-${s.id}-${el.id}`;
+                        });
+                        
+                        if (targetTheme === 'dark') {
+                            innerRoot.classList.remove('bg-slate-50', 'bg-white', 'bg-emerald-500');
+                            innerRoot.classList.add('bg-slate-950', 'text-white');
+                        }
+                    }
+                }
+            });
+        }
+
+        // Grid screen click listener -> switches emulator to it instantly
+        function selectScreenFromGrid(screenId) {
+            loadScreen(screenId);
+            switchViewMode('simulator');
+            triggerDynamicIslandText(`Viewing: ${screenId.toUpperCase()}`);
+        }
+
+        // Adjust global zoom slider for grid catalog canvas view
+        function adjustGridZoom(value) {
+            const scale = value / 100;
+            document.getElementById('zoom-value').innerText = `${value}%`;
+            
+            const screens = document.querySelectorAll('#catalog-screens-grid > div');
+            screens.forEach(s => {
+                s.style.transform = `scale(${scale})`;
+                s.style.transformOrigin = 'top center';
+            });
+        }
+
+        // Sync local simulator details sidebar HUD panel
+        function updateStatePanelInfo(screen) {
+            const authStateText = document.getElementById('state-username');
+            const cartCountBadge = document.getElementById('state-cart-count');
+            
+            if (screen.role === 'staff') {
+                authStateText.innerText = "Rahul (Sales Staff)";
+                authStateText.className = "text-emerald-600 font-extrabold";
+            } else if (screen.role === 'owner') {
+                authStateText.innerText = "Vikram Singh (Owner)";
+                authStateText.className = "text-indigo-600 font-extrabold";
+            } else {
+                authStateText.innerText = "Unauthenticated";
+                authStateText.className = "text-slate-400 font-bold";
+            }
+            
+            cartCountBadge.innerText = `${cartItemsCount} Items (Total: ₹${cartGrandTotal.toFixed(2)})`;
+        }
+
+        // Trigger dynamic island pill text animations
+        function triggerDynamicIslandText(text) {
+            const islandText = document.getElementById('island-text');
+            if (islandText) {
+                islandText.innerText = text;
+                islandText.className = "text-[9px] text-emerald-450 font-extrabold tracking-widest uppercase transition-all duration-300";
+                
+                setTimeout(() => {
+                    islandText.innerText = "MedManage";
+                    islandText.className = "text-[9px] text-slate-400 font-bold tracking-tight";
+                }, 3000);
+            }
+        }
+
+        // Dynamic Island physical expansions alerts
+        function triggerDynamicIslandNotification() {
+            const notif = document.getElementById('island-notification');
+            if (notif) {
+                notif.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
+                notif.classList.add('opacity-100', 'scale-100');
+                
+                // Vibrate dynamic island frame mockup
+                const island = document.getElementById('dynamic-island');
+                island.className = "absolute top-5 left-1/2 -translate-x-1/2 w-48 h-8 bg-slate-950 border border-slate-800 rounded-full z-50 flex items-center justify-center gap-1.5 transition-all duration-500 cursor-pointer shadow-lg";
+            }
+        }
+
+        function closeIslandNotification() {
+            const notif = document.getElementById('island-notification');
+            if (notif) {
+                notif.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
+                notif.classList.remove('opacity-100', 'scale-100');
+                
+                const island = document.getElementById('dynamic-island');
+                island.className = "absolute top-5 left-1/2 -translate-x-1/2 w-28 h-7 bg-slate-950 border border-slate-800/80 rounded-full z-50 flex items-center justify-center gap-1.5 transition-all duration-500 cursor-pointer shadow-lg";
+            }
+        }
+
+        // ============================================
+        // EMULATOR DYNAMIC LOGICS
+        // ============================================
+
+        // Screen 3: Role Picker for input customization
+        function setLoginRole(role) {
+            loginRole = role;
+            const btnStaff = document.getElementById('btn-role-staff');
+            const btnOwner = document.getElementById('btn-role-owner');
+            
+            const usernameInput = document.getElementById('input-username');
+            
+            if (role === 'owner') {
+                btnOwner.className = "flex-1 bg-white text-slate-900 py-3 rounded-xl text-xs font-extrabold shadow-sm border border-slate-200/50 transition-all duration-300";
+                btnStaff.className = "flex-1 text-slate-500 py-3 rounded-xl text-xs font-bold transition-all duration-300 hover:text-slate-800 bg-transparent border border-transparent";
+                if (usernameInput) usernameInput.value = "vikram_pharma";
+            } else {
+                btnStaff.className = "flex-1 bg-white text-slate-900 py-3 rounded-xl text-xs font-extrabold shadow-sm border border-slate-200/50 transition-all duration-300";
+                btnOwner.className = "flex-1 text-slate-500 py-3 rounded-xl text-xs font-bold transition-all duration-300 hover:text-slate-800 bg-transparent border border-transparent";
+                if (usernameInput) usernameInput.value = "rahul_sales";
+            }
+        }
+
+        // Screen 3: Sign In click validation
+        function performLogin() {
+            if (loginRole === 'owner') {
+                loadScreen('screen-12'); // Goto Owner Dashboard
+            } else {
+                loadScreen('screen-04'); // Goto Sales Dashboard
+            }
+            triggerDynamicIslandText("Auth Success");
+        }
+
+        // Screen 5: Search Results Cart Addition
+        function addCartItem(name, price) {
+            cartItemsCount++;
+            cartGrandTotal += price;
+            
+            // Sync float visual indicators immediately
+            updateLocalSearchFloatBadge();
+            
+            // Animate Dynamic Island visual success feedback
+            triggerDynamicIslandText(`Added: +₹${price}`);
+        }
+
+        function updateLocalSearchFloatBadge() {
+            const countBadge = document.getElementById('float-cart-count');
+            const totalLabel = document.getElementById('float-cart-total');
+            
+            if (countBadge && totalLabel) {
+                countBadge.innerText = cartItemsCount;
+                totalLabel.innerText = `₹${cartGrandTotal.toFixed(2)}`;
+            }
+        }
+
+        // Screen 6: Increment / Decrement Cart Items quantity
+        function updateQty(item, direction) {
+            if (item === 'para') {
+                paraQty = Math.max(0, paraQty + direction);
+                const label = document.getElementById('qty-para');
+                if (label) label.innerText = paraQty;
+            } else if (item === 'amox') {
+                amoxQty = Math.max(0, amoxQty + direction);
+                const label = document.getElementById('qty-amox');
+                if (label) label.innerText = amoxQty;
+            }
+            
+            // Recalculate price totals
+            cartItemsCount = paraQty + amoxQty;
+            cartGrandTotal = (paraQty * 25.00) + (amoxQty * 40.00);
+            
+            updateCartVisuals();
+        }
+
+        // Sync items visuals inside Cart page
+        function updateCartVisuals() {
+            const summary = document.getElementById('cart-item-summary');
+            const total = document.getElementById('cart-grand-total');
+            
+            if (summary && total) {
+                summary.innerText = `Total Items: ${cartItemsCount}`;
+                total.innerText = `₹${cartGrandTotal.toFixed(2)}`;
+            }
+        }
+
+        function clearSaleCart() {
+            paraQty = 0;
+            amoxQty = 0;
+            cartItemsCount = 0;
+            cartGrandTotal = 0.00;
+            
+            updateCartVisuals();
+            triggerDynamicIslandText("Cart Cleared");
+        }
+
+        // Screen 6: Charge click -> success modal
+        function triggerInvoiceGeneration() {
+            triggerDynamicIslandText("Paid Success!");
+            loadScreen('screen-08'); // Direct view inside transactions ledger
+        }
+
+        // Screen 7: Return checklist trigger totals
+        function toggleRefundItem(checkbox, amount) {
+            const btn = document.getElementById('refund-btn-element');
+            if (!btn) return;
+            
+            // We parse current number in refund
+            let currentText = btn.innerText;
+            let currentVal = parseFloat(currentText.match(/[0-9.]+/)[0]);
+            
+            if (checkbox.checked) {
+                currentVal += amount;
+                checkbox.parentElement.classList.remove('opacity-40');
+            } else {
+                currentVal -= amount;
+                checkbox.parentElement.classList.add('opacity-40');
+            }
+            
+            btn.innerText = `Approve Refund ₹${currentVal.toFixed(2)}`;
+        }
+
+        function triggerRefundProcess() {
+            triggerDynamicIslandText("Refund Done");
+            loadScreen('screen-08');
+        }
+
+        // Screen 14: Master Product Adding Overlay Modal
+        function toggleAddProductModal(show) {
+            const overlay = document.getElementById('add-product-overlay');
+            if (overlay) {
+                if (show) {
+                    overlay.classList.remove('translate-y-full');
+                } else {
+                    overlay.classList.add('translate-y-full');
+                }
+            }
+        }
+
+        // Screen 14: Save New Medicine into list
+        function saveNewProduct() {
+            const name = document.getElementById('new-item-name').value;
+            const stock = document.getElementById('new-item-stock').value;
+            const shelf = document.getElementById('new-item-shelf').value;
+            const price = parseFloat(document.getElementById('new-item-price').value || 0);
+
+            if (!name) return;
+
+            const list = document.getElementById('owner-inventory-item-list');
+            if (list) {
+                const item = document.createElement('div');
+                item.className = "bg-white border border-slate-150 p-3.5 rounded-2xl flex items-center gap-3 transform translate-y-4 opacity-0 transition-all duration-500 shadow-sm";
+                item.innerHTML = `
+                    <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-650 border border-emerald-100"><i class="fas fa-pills text-sm"></i></div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-xs font-bold text-slate-850 truncate">${name}</h3>
+                        <p class="text-[9px] text-slate-455 mt-0.5">Exp: 10/2026 • ₹${price.toFixed(2)}/strip</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-extrabold text-emerald-600">${stock} <span class="text-[9px] text-slate-400 font-bold">units</span></p>
+                        <i class="fas fa-chevron-right text-slate-400 text-[8px] mt-1"></i>
+                    </div>
+                `;
+                list.insertBefore(item, list.firstChild);
+                
+                // Trigger animation fade in
+                setTimeout(() => {
+                    item.classList.remove('translate-y-4', 'opacity-0');
+                }, 100);
+            }
+
+            toggleAddProductModal(false);
+            triggerDynamicIslandText("Stock Added");
+        }
+
+        // Screen 18: Analytics Tab selector
+        function updateAnalyticsTab(tab) {
+            const today = document.getElementById('tab-anal-today');
+            const weekly = document.getElementById('tab-anal-weekly');
+            const monthly = document.getElementById('tab-anal-monthly');
+
+            const revenueLabel = document.getElementById('lbl-analytics-rev');
+            const chartPath = document.querySelector('#svg-analytics-line path');
+
+            [today, weekly, monthly].forEach(el => {
+                if (el) el.className = "flex-1 pb-3 text-center cursor-pointer hover:text-slate-600";
+            });
+
+            if (tab === 'today') {
+                today.className = "flex-1 pb-3 text-slate-850 border-b-2 border-emerald-500 text-center cursor-pointer font-extrabold";
+                revenueLabel.innerText = "₹24,580";
+                chartPath.setAttribute('d', 'M0 25 L15 22 L30 28 L45 15 L60 18 L75 10 L90 12 L100 5');
+            } else if (tab === 'weekly') {
+                weekly.className = "flex-1 pb-3 text-slate-850 border-b-2 border-emerald-500 text-center cursor-pointer font-extrabold";
+                revenueLabel.innerText = "₹1,84,350";
+                chartPath.setAttribute('d', 'M0 28 L15 15 L30 8 L45 20 L60 12 L75 22 L90 4 L100 8');
+            } else {
+                monthly.className = "flex-1 pb-3 text-slate-850 border-b-2 border-emerald-500 text-center cursor-pointer font-extrabold";
+                revenueLabel.innerText = "₹7,20,910";
+                chartPath.setAttribute('d', 'M0 20 L15 25 L30 18 L45 22 L60 10 L75 8 L90 2 L100 5');
+            }
+        }
+
+        // Settings and PDF roll triggers
+        function clearNotifications() {
+            const list = document.getElementById('notifications-list-container');
+            if (list) {
+                list.querySelectorAll('.bg-red-50, .bg-white').forEach(el => {
+                    el.classList.add('opacity-40');
+                });
+            }
+            triggerDynamicIslandText("Hub Cleaned");
+        }
+
+        function triggerShareLink() {
+            triggerDynamicIslandText("Link Copied");
+        }
+
+        function triggerReceiptDownload() {
+            triggerDynamicIslandText("PDF Saved");
+            alert("MedManage System Notification:\nWeekly Ledger Report PDF printed & downloaded to local cache successfully.");
+        }
+
+        // Local stock item filtering salesman
+        function filterSalesmanStock() {
+            const query = document.getElementById('salesman-stock-search').value.toLowerCase();
+            const grid = document.getElementById('stock-lookup-grid-content');
+            if (!grid) return;
+            
+            grid.querySelectorAll('> div').forEach(el => {
+                const title = el.querySelector('h3').innerText.toLowerCase();
+                if (title.includes(query)) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        // Local stock item filtering owner
+        function filterOwnerInventory() {
+            const query = document.getElementById('owner-inventory-search').value.toLowerCase();
+            const list = document.getElementById('owner-inventory-item-list');
+            if (!list) return;
+            
+            let count = 0;
+            list.querySelectorAll('> div').forEach(el => {
+                const title = el.querySelector('h3').innerText.toLowerCase();
+                if (title.includes(query)) {
+                    el.classList.remove('hidden');
+                    count++;
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+            
+            document.getElementById('lbl-master-products-count').innerText = `All Products (${count} Stocks)`;
+        }
+
+        // Step-through interactive flow helper
+        function stepThroughOnboarding() {
+            let nextScreen = 'screen-01';
+            
+            if (activeScreenId === 'screen-01') nextScreen = 'screen-02';
+            else if (activeScreenId === 'screen-02') nextScreen = 'screen-03';
+            else if (activeScreenId === 'screen-03') nextScreen = 'screen-04';
+            else if (activeScreenId === 'screen-04') nextScreen = 'screen-05';
+            else if (activeScreenId === 'screen-05') nextScreen = 'screen-06';
+            else if (activeScreenId === 'screen-06') nextScreen = 'screen-08';
+            else if (activeScreenId === 'screen-08') nextScreen = 'screen-09';
+            else if (activeScreenId === 'screen-09') nextScreen = 'screen-10';
+            else if (activeScreenId === 'screen-10') nextScreen = 'screen-11';
+            else if (activeScreenId === 'screen-11') nextScreen = 'screen-12';
+            else if (activeScreenId === 'screen-12') nextScreen = 'screen-14';
+            else if (activeScreenId === 'screen-14') nextScreen = 'screen-15';
+            else if (activeScreenId === 'screen-15') nextScreen = 'screen-16';
+            else if (activeScreenId === 'screen-16') nextScreen = 'screen-17';
+            else if (activeScreenId === 'screen-17') nextScreen = 'screen-18';
+            else if (activeScreenId === 'screen-18') nextScreen = 'screen-19';
+            else nextScreen = 'screen-01';
+
+            loadScreen(nextScreen);
+            triggerDynamicIslandText(`Demo: ${nextScreen.toUpperCase()}`);
+        }
+
+        function resetSimulatorFlow() {
+            clearSaleCart();
+            loadScreen('screen-01');
+            triggerDynamicIslandText("Flow Reset");
+        }
+    </script>
+</body>
+</html>
